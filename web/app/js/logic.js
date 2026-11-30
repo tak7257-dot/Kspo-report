@@ -1,4 +1,4 @@
-/* 덜붐빌때 판단 로직 — 화면(DOM)과 상관없는 계산만 모아 둔 파일.
+/* 올리로움 판단 로직 — 화면(DOM)과 상관없는 계산만 모아 둔 파일.
    브라우저에서는 window.Logic, Node 테스트에서는 require()로 쓴다. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

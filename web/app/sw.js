@@ -1,4 +1,4 @@
-/* 덜붐빌때 서비스 워커: 한 번 연 화면은 공연장 안처럼 전파가 약해도 열리게 한다.
+/* 올리로움 서비스 워커: 한 번 연 화면은 공연장 안처럼 전파가 약해도 열리게 한다.
    - 화면·데이터(JSON): 인터넷 먼저, 안 되면 저장본 (새 분석이 올라가면 바로 반영)
    - 글꼴·그림·3D·스크립트: 저장본 먼저 (크고 잘 안 바뀜). 3D는 처음 볼 때 저장
    - 실시간 주차 API 같은 다른 사이트 요청은 건드리지 않는다 (지난 숫자를 '지금'처럼 보여 주면 안 됨)
@@ -8,7 +8,7 @@ const CACHE = 'dbt-' + VERSION;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'js/logic.js', 'js/live.js', 'fonts/DBTSans-Variable.woff2',
   'data/show_profile.json', 'data/exit_profile.json', 'data/live_baseline.json', 'data/seat_views.json',
-  'data/park_facts.json', 'data/nowcast_check.json',
+  'data/park_facts.json', 'data/nowcast_check.json', 'data/occupancy.json', 'data/park_guide.json', 'data/park_mode.json', 'data/parking_zones.json',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon.svg'
 ];
 const CDN = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@';

@@ -119,8 +119,8 @@ def svg(path_d, palette="brand", shape="full", shadow=True):
 
 VARIANTS = {
     # 이름: (줄, 폭 비율, 자간(em), 줄 간격(em), 높이 비율, 색)
-    "A_한줄": (["덜붐빌때"], 0.66, 0.05, 0, None, "brand"),
-    "B_두줄": (["덜붐", "빌때"], 0.56, 0.05, 0.07, 0.56, "brand"),
+    "A_한줄": (["올리로움"], 0.66, 0.05, 0, None, "brand"),
+    "B_두줄": (["올리", "로움"], 0.56, 0.05, 0.07, 0.56, "brand"),
 }
 CHOSEN = "A_한줄"
 
@@ -139,6 +139,6 @@ if __name__ == "__main__":
     d = wordmark(lines, None, wf, gap, lgap, height_frac=hf, font=font)
     (WEB / "icon-full.svg").write_text(svg(d, pal), encoding="utf-8")                     # 아이폰·안드로이드 마스크용
     (WEB / "icon.svg").write_text(svg(d, pal, "squircle"), encoding="utf-8")               # 브라우저·설치 아이콘
-    small = wordmark(["덜"], None, 0.64, 0, 0, center_y=0.5, height_frac=0.64, font=font)
+    small = wordmark(["올"], None, 0.64, 0, 0, center_y=0.5, height_frac=0.64, font=font)
     (WEB / "favicon.svg").write_text(svg(small, pal, "squircle", shadow=False), encoding="utf-8")
     print("SVG:", sorted(p.name for p in DESIGN.glob("*.svg")), sorted(p.name for p in WEB.glob("*.svg")))

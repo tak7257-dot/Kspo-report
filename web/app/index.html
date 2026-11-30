@@ -578,7 +578,7 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
       <h2 id="g-rules-h">지켜 주세요</h2>
       <ul class="plain" id="g-rules"></ul>
     </section>
-    <p class="foot" id="guide-foot">운영 시간은 바뀔 수 있어요.</p>
+    <p class="foot" id="guide-foot">장소·운영 시간·지하철 출구는 한국체육산업개발 「자주 묻는 질문정보」(공공데이터포털)에 적힌 값이에요. 바뀌었을 수 있어요.</p>
   </div>
 </section>
 
@@ -654,8 +654,8 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
       <section>
         <h3>알아 두세요</h3>
         <ul class="plain">
-          <li id="help-days">2025년 공연 날 기록의 평균으로 본 예상이라 실제와 다를 수 있어요.</li>
-          <li>주차장 기록은 올림픽공원 전체(동2·남2·북2문 주차장) 기준이에요. 주차장 한 곳의 상황은 아니에요.</li>
+          <li id="help-days">2025년 공연 날 기록 가운데 붐비는 날 기준으로 본 예상이라 실제와 다를 수 있어요.</li>
+          <li>주차 대수는 기관 집계 값이고(「실시간 주차현황」은 동2·남2·북2문 구역 기준), 사용률은 안내된 공원 전체 주차칸에 견준 값이라 세는 범위가 다를 수 있어요. 주차장 한 곳의 상황은 아니에요.</li>
           <li>"지금 주차장"은 「실시간 주차현황」 값이에요. 장기 주차 차량은 출차가 안 찍혀 실제보다 많을 수 있어요. 고른 날짜가 오늘일 때만 보여요.</li>
           <li>나가기 안내의 비율은 10분 동안 주차장을 빠져나간 차의 수를 견준 거예요. 내가 빠져나오는 데 걸리는 시간(출구 정체)은 기록이 없어 알 수 없어요.</li>
           <li>"먼저 차는 주차장"은 기록이 남은 날만 모은 경향이에요. 그날 자리가 있는지는 알 수 없고, 주차장 위치는 공공데이터에 없어요.</li>
@@ -1697,9 +1697,9 @@ Promise.all([load('show_profile.json'), load('occupancy.json'), load('exit_profi
     $('help-occ').textContent = `주차칸이 얼마나 차는지(사용률)로 정해요. 주차장 안 차량 수를 안내된 주차칸 ${fmt(occ.capacity)}칸으로 나눈 값이에요.`;
     if (hasPark()) { $('help-park').hidden = false; $('help-park-days').textContent = `2025년 요일별 기록(요일마다 ${Math.min(...park.days)}~${Math.max(...park.days)}일)의 평균이에요. 공연이 있는 날도 들어 있어요.`; }
     const bt = (check.weekend || []).find(r => r.now === 15 && r.target === 18);
-    if (bt) $('help-nowcast').textContent += ` 2025년 주말 공연 날 ${bt.days}일로 되짚어 보니, 15시에 18시를 예보할 때 오차가 ${Math.round(bt.err_past * 100)}%에서 ${Math.round(bt.err_corrected * 100)}%로 줄었어요.`;
+    if (bt) $('help-nowcast').textContent += ` 2025년 주말 공연 날 ${bt.days}일로 되짚어 보니, 15시에 18시 주차 대수를 예상할 때 오차가 ${Math.round(bt.err_past * 100)}%에서 ${Math.round(bt.err_corrected * 100)}%로 줄었어요.`;
     renderFacts(facts);
-    $('help-days').textContent = `2025년 공연 날 ${show.공연일수}일 기록의 평균으로 본 예상이라 실제와 다를 수 있어요.`;
+    $('help-days').textContent = `2025년 공연 날 ${show.공연일수}일 기록 가운데 붐비는 날(넷 중 셋은 이보다 덜 찬 날) 기준으로 본 예상이라 실제와 다를 수 있어요.`;
     $('change').open = firstVisit;   // 처음 온 사람은 고르기부터, 다시 온 사람은 답부터
     return splashDone();
   })
