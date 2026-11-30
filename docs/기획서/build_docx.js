@@ -81,7 +81,7 @@ const CAP = n(v('FAQ_capacity'));
 const ASK = t => ({ todo: '확인: ' + t });   // 팀이 확인해야 할 칸
 
 // 화면 캡처: beta_*.png 가 있으면 넣고, 없으면 노란 자리표시
-const SHOTS = [['beta_1_시작.png', '시작 흐름(목적·차·공연)'], ['beta_2_답.png', '답 화면'], ['beta_3_둘러보기.png', '공원 둘러보기'], ['beta_4_먼저차는.png', '먼저 차는 주차장']];
+const SHOTS = [['beta_2_답.png', '공연 날 답'], ['beta_5_나들이.png', '나들이 답'], ['beta_3_둘러보기.png', '공원 둘러보기'], ['beta_4_먼저차는.png', '먼저 차는 주차장']];
 function shots() {
   if (SHOTS.every(([f]) => fs.existsSync(path.join(DIR, 'img', f)))) return imageRow(SHOTS.map(([f, c]) => [f, c, 118, 256]));
   return table(SHOTS.map(() => Math.floor(CONTENT_W / SHOTS.length)), [SHOTS.map(([, c]) => [{ todo: `화면 캡처: ${c}` }])], { head: false, size: 18 });
