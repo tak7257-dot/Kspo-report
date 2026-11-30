@@ -18,7 +18,7 @@ const ZONE = F['전체구역'] ? F['전체구역'].value : null;   // 입출차�
 // 앱 이름은 팀 결정 전(올리로움 / 덜붐빌때). 정해지면 이 두 줄만 바꾼다.
 const APP_NAME = process.env.APP_NAME || '올리로움';
 const APP_TAGLINE = '몇 시에 가면 여유로운지 알려 주는 올림픽공원 주차 안내';
-const BETA_LIVE = process.env.BETA_LIVE === '1';   // beta를 공개 주소에 올렸으면 1
+const BETA_LIVE = process.env.BETA_LIVE !== '0';   // 2026-11-30 beta(올리로움)를 공개 주소에 배포함
 
 // ── 모양 ──
 const FONT = '맑은 고딕';
