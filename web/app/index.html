@@ -1,6 +1,7 @@
-<title>덜붐빌때</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>올리로움</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="공연 날 올림픽공원, 차를 가져가도 될까? 2025년 공연일 주차 기록과 실시간 주차로 도착·출차 시각을 알려 드려요.">
+<meta name="description" content="올림픽공원, 언제 가면 여유로울까? 공연 날에는 차를 가져가도 될지와 도착·출차 시각을, 나들이 날에는 여유로운 시간과 공원에서 갈 만한 곳을 알려 드려요.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17171C" media="(prefers-color-scheme: dark)">
@@ -9,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="덜붐빌때">
+<meta name="apple-mobile-web-app-title" content="올리로움">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="fonts/DBTSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -51,6 +52,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 /* 상단 막대 */
 .top, .bar { display: flex; align-items: center; gap: 8px; min-height: 56px; padding-block: 8px 4px; }
 .brand { font-size: 22px; color: var(--ink); }
+.tagline { font-size: 13px; color: var(--muted); margin-top: 1px; }   /* 이름만으로는 뜻이 안 읽혀서 늘 함께 보여 준다 */
 .icon-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: transparent; color: var(--sub); text-decoration: none; font-size: 20px; font-weight: 700; line-height: 1; }
 .icon-btn:active { background: var(--press); }
 .help-btn { margin-left: auto; width: 32px; height: 32px; margin-right: 6px; background: var(--fill); font-size: 16px; box-shadow: 0 0 0 6px transparent; }
@@ -77,6 +79,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; color: var(--sub); cursor: pointer; }
 .check input { width: 22px; height: 22px; accent-color: var(--brand); margin: 0; flex: none; }
 
+/* 시작 화면: 이름을 잠깐 보여 준 뒤 사라진다 (앱 아이콘과 같은 초록 바탕) */
+.splash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; background: var(--brand); color: var(--brand-ink); text-align: center; }
+.splash.out { opacity: 0; pointer-events: none; transition: opacity .35s ease; }   /* 사라질 때만 서서히 (다시 띄울 때는 바로) */
+.splash-name { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; animation: splash-in .6s ease both; }
+.splash-tag { font-size: 15px; opacity: .9; animation: splash-in .6s .15s ease both; }
+.splash-bar { width: 96px; height: 4px; margin-top: 20px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.splash-bar i { display: block; height: 100%; background: currentColor; transform-origin: left; animation: splash-fill 1.2s ease-out both; }
+@keyframes splash-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes splash-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* 켤 때마다 넘기는 세 장: 방문 목적 → 차를 가져가는지 → 공연 정보(또는 가는 날). 한 장에 질문 하나 */
+.dots { display: flex; gap: 6px; margin: 14px 4px 0; }   /* 몇 번째 장인지: 지금 장만 길고 초록 */
+.dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--muted); opacity: .35; }
+.dots i.on { width: 24px; background: var(--brand); opacity: 1; }
+.ask { font-size: 24px; margin: 20px 4px 14px; }
+.dots + .ask { margin-top: 12px; }
+.ask-sub { margin: -8px 4px 14px; font-size: 14px; color: var(--sub); }
+.goal[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--brand); }   /* 지난번에 고른 것 */
+.screen.fwd, .screen.back { overflow-x: clip; }   /* 넘길 때 옆으로 삐져나온 만큼 가로 스크롤이 생기지 않게 */
+.screen.fwd > .wrap { animation: slide-fwd .28s cubic-bezier(.2, .7, .2, 1) both; }
+.screen.back > .wrap { animation: slide-back .28s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes slide-fwd { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes slide-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .screen.fwd > .wrap, .screen.back > .wrap { animation: none; } }
+.goals { display: grid; gap: 10px; }
+.goal { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 80px; padding: 18px 20px; border: 0; border-radius: var(--r-lg); background: var(--surface); text-align: left; }
+.goal:active { background: var(--press); }
+.goal .t-icon { width: 44px; height: 44px; }
+.goal .t-icon svg { width: 24px; height: 24px; }
+.goal strong { display: block; font-size: 19px; font-weight: 700; }
+.goal span span { display: block; margin-top: 2px; font-size: 14px; color: var(--sub); line-height: 1.45; }
+.skip { margin: 6px 4px 0; }
+.setup .pick:first-child, .setup #pick-venue[hidden] + .pick { padding-top: 0; }
+.cta { width: 100%; margin-top: 12px; }
+
+/* 방문 목적: 공연 보러 / 공원에 놀러 */
+.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--surface); border-radius: 16px; }
+.mode { min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: var(--sub); font-size: 15px; font-weight: 600; }
+.mode[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.hint { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none; }
+
 /* 바꾸기: 한 줄 요약을 누르면 펼쳐짐 */
 .change { margin-top: 12px; background: var(--surface); border-radius: var(--r-lg); }
 .change summary { min-height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-size: 16px; font-weight: 600; list-style: none; }
@@ -100,6 +143,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .today b { color: var(--brand-deep); }
 .fee { font-size: 14px; color: var(--muted); }
 .fee b { color: var(--ink); font-size: 16px; font-weight: 700; }
+.easy { font-size: 14px; color: var(--sub); }   /* 일찍 와서 편하게 대고 싶은 사람을 위한 한 줄 */
 .live { font-size: 14px; color: var(--muted); margin-top: 6px; }
 .live b { color: var(--ink); font-weight: 700; }
 .maplinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
@@ -142,7 +186,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 /* 더 보기 목록 */
 .more { margin-top: 12px; padding: 4px 0; background: var(--surface); border-radius: var(--r-lg); display: flex; flex-direction: column; }
 .more a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 20px; color: var(--ink); text-decoration: none; }
-.more a + a { border-top: 1px solid var(--line); }
+.more a:not([hidden]) ~ a { border-top: 1px solid var(--line); }   /* 숨긴 줄 다음에 오는 첫 줄에는 선을 긋지 않는다 */
 .more a::after { color: var(--muted); }
 .more a strong { font-size: 16px; font-weight: 600; }
 .more a span span { font-size: 13px; color: var(--muted); }
@@ -163,7 +207,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .decay > span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; font-size: 13px; }
 .decay i { width: 100%; border-radius: 6px 6px 2px 2px; display: block; }
 .timer { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.timer button, .plan-actions button:first-child, .day-nav button:last-child { min-height: 56px; border-radius: 16px; border: 0; background: var(--brand); color: var(--brand-ink); font-size: 17px; font-weight: 700; }
+.timer button, .plan-actions button:first-child, .day-nav button:last-child, .cta { min-height: 56px; border-radius: 16px; border: 0; background: var(--brand); color: var(--brand-ink); font-size: 17px; font-weight: 700; }
 .timer output { font-size: 44px; text-align: center; color: var(--ink); }
 #exit-live { margin-top: 12px; padding: 0 4px; }
 
@@ -203,6 +247,39 @@ model-viewer { width: 100%; height: 100%; background: var(--stage); --poster-col
 .seat-btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
 .seat-now { padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; }
 
+/* 공원 둘러보기 · 먼저 차는 주차장 */
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+.rows li + li { border-top: 1px solid var(--line); }
+.rows .nm { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; font-weight: 600; }
+.rows .nt { font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.45; }
+.rows a.tel { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 12px; background: var(--fill); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.tag { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--fill); color: var(--sub); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tag.on { background: var(--brand-weak); color: var(--brand-deep); }
+.when { margin-top: 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }   /* 기준 시각 칩은 한 줄로 (좁으면 옆으로 민다) */
+.when::-webkit-scrollbar { display: none; }
+.when .chip { flex: none; white-space: nowrap; }
+.when .chip:not([aria-pressed="true"]) { background: var(--surface); }   /* 바탕 위에 놓이므로 칸처럼 보이게 */
+.guide-note { margin: 12px 4px 0; font-size: 14px; line-height: 1.5; color: var(--sub); }
+.rows .nm { flex: 1 1 auto; }
+.rows .r-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-weak); color: var(--brand-deep); }
+.rows .r-icon svg { width: 20px; height: 20px; }
+.rows a.rowlink { flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }   /* 장소 줄: 줄 전체가 지도 링크 */
+.rows a.rowlink:active { opacity: .6; }
+.rows .go { flex: none; display: grid; place-items: center; color: var(--muted); }
+.rows details.more { margin-top: -2px; }
+.rows details.more summary { min-height: 32px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--brand-deep); cursor: pointer; list-style: none; }
+.rows details.more summary::-webkit-details-marker { display: none; }
+.rows details.more summary::after { content: '▾'; margin-left: 4px; }
+.rows details.more[open] summary::after { content: '▴'; }
+.rows details.more p { margin: 0 0 4px; font-size: 13px; font-weight: 400; color: var(--sub); line-height: 1.6; }
+.lots { display: flex; flex-direction: column; gap: 4px; }
+.lot { display: grid; grid-template-columns: 40px minmax(0, 1fr) 64px; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; }
+.lot .z { font-weight: 700; }
+.lot .track { height: 10px; border-radius: 5px; background: var(--fill); overflow: hidden; }
+.lot .track i { display: block; height: 100%; border-radius: 5px; background: var(--lv-very); }
+.lot .n { text-align: right; color: var(--sub); white-space: nowrap; }
+
 /* 일정표 */
 .sched { list-style: none; margin: 12px 0 0; padding: 20px; background: var(--surface); border-radius: var(--r-lg); display: flex; flex-direction: column; }
 .sched li { display: grid; grid-template-columns: 44px 6px minmax(0, 1fr); gap: 0 12px; min-height: 52px; }
@@ -237,36 +314,102 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
+<!-- 시작 화면: 처음 그려질 때부터 보이고, 데이터를 읽은 뒤(보이기 시작한 때부터 최소 1.3초) 사라진다 -->
+<div class="splash" id="splash" role="status" aria-label="올리로움 여는 중">
+  <p class="splash-name">올리로움</p>
+  <p class="splash-tag">올림픽공원, 여유로운 시간 안내</p>
+  <span class="splash-bar" aria-hidden="true"><i></i></span>
+</div>
+
+<!-- 켤 때마다 1: 무엇을 하러 가는지 (다시 온 사람에게는 지난번 그대로 보는 지름길도 보인다) -->
+<section class="screen" id="s-start" hidden>
+  <div class="wrap">
+    <header class="top">
+      <div><p class="big brand">올리로움</p><p class="tagline">올림픽공원, 여유로운 시간 안내</p></div>
+      <button type="button" class="icon-btn help-btn" aria-label="사용법 보기" aria-haspopup="dialog">?</button>
+    </header>
+    <p class="dots" role="img" aria-label="세 단계 가운데 첫 번째"><i class="on"></i><i></i><i></i></p>
+    <h1 class="big ask">올림픽공원에 무엇을 하러 가세요?</h1>
+    <div class="goals">
+      <button type="button" class="goal" id="goal-show" data-mode="show"><span class="t-icon" aria-hidden="true"></span><span><strong>공연 보러 가요</strong></span></button>
+      <button type="button" class="goal" id="goal-park" data-mode="park"><span class="t-icon" aria-hidden="true"></span><span><strong>공원에 놀러 가요</strong></span></button>
+    </div>
+    <a class="hint skip" id="start-skip" href="#home" hidden>지난번에 고른 대로 바로 보기</a>
+  </div>
+</section>
+
+<!-- 켤 때마다 2: 차를 가져가는지. 답이 갈리는 질문이라 한 화면을 통째로 쓴다 (누르면 바로 다음 장으로) -->
+<section class="screen" id="s-car" hidden>
+  <div class="wrap">
+    <header class="bar">
+      <a class="icon-btn" href="#start" aria-label="방문 목적 고르기로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    </header>
+    <p class="dots" role="img" aria-label="세 단계 가운데 두 번째"><i></i><i class="on"></i><i></i></p>
+    <h1 class="big ask">차를 가져가세요?</h1>
+    <div class="goals">
+      <button type="button" class="goal" id="car-yes" data-car="yes" aria-pressed="false"><span class="t-icon" aria-hidden="true"></span><span><strong>차로 가요</strong></span></button>
+      <button type="button" class="goal" id="car-no" data-car="no" aria-pressed="false"><span class="t-icon" aria-hidden="true"></span><span><strong>차 없이 가요</strong></span></button>
+      <button type="button" class="goal" id="car-unsure" data-car="unsure" aria-pressed="false"><span class="t-icon" aria-hidden="true"></span><span><strong>고민이에요</strong></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 켤 때마다 3: 공연이면 공연장·날짜·시작 시각, 나들이면 가는 날 (고르는 칸은 첫 화면의 '바꾸기'와 같은 것을 옮겨 쓴다) -->
+<section class="screen" id="s-setup" hidden>
+  <div class="wrap">
+    <header class="bar">
+      <a class="icon-btn" href="#car" aria-label="차를 가져가는지 고르기로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    </header>
+    <p class="dots" role="img" aria-label="세 단계 가운데 세 번째"><i></i><i></i><i class="on"></i></p>
+    <h1 class="big ask" id="setup-title"></h1>
+    <p class="ask-sub" id="setup-sub"></p>
+    <section class="sect setup" id="setup-picks" aria-labelledby="setup-title"></section>
+    <button type="button" class="cta" id="setup-done">확인</button>
+  </div>
+</section>
+
 <!-- 첫 화면: 차를 가져가도 될까? -->
 <section class="screen" id="s-home" hidden>
   <div class="wrap">
     <header class="top">
-      <h1 class="big brand">덜붐빌때</h1>
+      <div><h1 class="big brand">올리로움</h1><p class="tagline">올림픽공원, 여유로운 시간 안내</p></div>
       <button type="button" class="icon-btn help-btn" aria-label="사용법 보기" aria-haspopup="dialog">?</button>
     </header>
 
     <p class="offline" id="offline" role="status" hidden><strong>인터넷 연결이 없어요.</strong> 저장해 둔 예상으로 보여 드려요. 실시간 주차 숫자는 연결되면 다시 나와요.</p>
 
+    <div class="modes" id="modes" role="group" aria-label="방문 목적" hidden>
+      <button type="button" class="mode" data-mode="show" aria-pressed="true">공연 보러 가요</button>
+      <button type="button" class="mode" data-mode="park" aria-pressed="false">공원에 놀러 가요</button>
+    </div>
     <details class="change" id="change">
-      <summary>공연장, 날짜, 시작 시각 바꾸기</summary>
-      <div class="pick">
+      <summary id="change-sum">차 여부·공연장·날짜·시각 바꾸기</summary>
+      <div class="pick" id="pick-car">
+        <h2 id="h-car">차를 가져가세요?</h2>
+        <div class="chips" id="cars" role="group" aria-labelledby="h-car">
+          <button type="button" class="chip" data-car="yes" aria-pressed="false">차로 가요</button>
+          <button type="button" class="chip" data-car="no" aria-pressed="false">차 없이 가요</button>
+          <button type="button" class="chip" data-car="unsure" aria-pressed="false">고민이에요</button>
+        </div>
+      </div>
+      <div class="pick" id="pick-venue">
         <h2 id="h-venue">어느 공연장이에요?</h2>
         <div class="chips" id="venues" role="group" aria-labelledby="h-venue"></div>
       </div>
-      <div class="pick">
+      <div class="pick" id="pick-date">
         <h2 id="h-date">언제 가세요?</h2>
         <div class="dates" id="dates" role="group" aria-labelledby="h-date"></div>
       </div>
-      <div class="pick">
+      <div class="pick" id="pick-start">
         <h2 id="h-start">티켓에 적힌 시작 시각</h2>
         <div class="times" id="times" role="group" aria-labelledby="h-start"></div>
         <label class="check" for="rain"><input id="rain" type="checkbox">비가 온대요</label>
+        <a class="hint" id="to-schedule" href="https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoList?mid=a20301010100" target="_blank" rel="noopener">시작 시각을 모르면 공연 일정 보기</a>
       </div>
     </details>
     <a class="exit-band" id="exit-band" href="#exit" hidden>공연 끝났나요? 나가기 안내 보기</a>
     <section class="ticket" aria-label="이날의 안내표">
       <div class="t-main">
-        <div class="t-top"><span class="t-kind" id="ticket-kind">고른 조건으로 본 예상</span></div>
         <p class="t-venue big" id="t-venue"></p>
         <p class="what num" id="what"></p>
         <div class="t-answer" aria-live="polite">
@@ -275,9 +418,9 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
         </div>
         <p class="sub" id="answer-sub"></p>
         <p class="fee num" id="fee" hidden></p>
+        <p class="easy" id="easy" hidden></p>
+        <a class="hint" id="wait-hint" href="#guide" hidden></a>
         <div class="maplinks" id="maplinks" hidden></div>
-        <details class="basis-box"><summary>이 답의 근거</summary><div class="basis" id="basis"></div></details>
-        <button type="button" class="ticket-reset" id="ticket-reset" hidden>추천 도착으로 돌아가기</button>
         <p class="live" id="live-line" aria-live="polite" hidden></p>
         <p class="today" id="today" aria-live="polite" hidden></p>
       </div>
@@ -285,39 +428,45 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
         <span class="s-k" id="stub-k"></span>
         <span class="s-v big num" id="stub-v"></span>
         <span class="s-k2 num" id="stub-k2"></span>
-        <span class="s-brand" aria-hidden="true">덜붐빌때</span>
+        <span class="s-brand" aria-hidden="true">올리로움</span>
       </div>
     </section>
 
-    <section class="chart" aria-labelledby="h-chart">
-      <h2 id="h-chart">시간대별 주차장, 평소와 비교</h2>
-      <p class="small">막대를 누르면 그 시각에 도착할 때를 보여 드려요.</p>
+    <section class="chart" id="chart" aria-labelledby="h-chart">
+      <h2 id="h-chart">주차장, 언제 붐비나요</h2>
+      <p class="small" id="chart-hint">막대를 누르면 그 시각을 볼 수 있어요.</p>
       <div class="bars-box">
         <svg id="bars" viewBox="0 0 358 150" role="img"></svg>
         <div class="bar-hits" id="bar-hits" role="group" aria-label="도착 시각 골라 보기"></div>
       </div>
       <div class="legend" aria-hidden="true">
-        <span><i style="background: var(--lv-normal); border: 1px solid var(--line)"></i>보통</span>
-        <span><i style="background: var(--lv-busy)"></i>붐빔 (평소의 1.3배↑)</span>
-        <span><i style="background: var(--lv-very)"></i>매우 붐빔 (2배↑)</span>
+        <span><i style="background: var(--lv-normal); border: 1px solid var(--line)"></i><span id="lg-normal">여유</span></span>
+        <span><i style="background: var(--lv-busy)"></i><span id="lg-busy">붐빔</span></span>
+        <span><i style="background: var(--lv-very)"></i><span id="lg-very">거의 만차</span></span>
       </div>
       <div class="bar-detail" id="bar-detail" aria-live="polite" hidden></div>
-      <p class="small" id="chart-src"></p>
     </section>
 
-    <p class="note">올림픽공원 주차장은 공연장들이 함께 써요. 공연 날 공원 전체 기준이에요.</p>
+    <!-- 차 없이 가는 사람에게는 주차장 그래프 대신 가까운 역을 보여 준다 -->
+    <section class="chart" id="stations" aria-labelledby="h-stations" hidden>
+      <h2 id="h-stations">가까운 지하철역</h2>
+      <ul class="rows" id="station-rows"></ul>
+    </section>
+
+    <p class="note" id="home-note" hidden></p>
 
     <nav class="more" aria-label="더 보기">
-      <a id="to-day" href="#day"><span><strong>처음이라면: 공연 날 하루 미리 보기</strong><br><span>도착부터 출차까지 3D로</span></span></a>
-      <a id="to-seat" href="#seat"><span><strong>구역별 시야 미리보기</strong><br><span>KSPO DOME 대표 시점 8곳, 3D</span></span></a>
-      <a id="to-exit" href="#exit"><span><strong>끝나고 언제 나갈까</strong><br><span>출차가 몰리는 때 피하기</span></span></a>
+      <a id="to-day" href="#day"><span><strong>공연 날 하루 미리 보기</strong><br><span id="to-day-sub">도착부터 나갈 때까지</span></span></a>
+      <a id="to-seat" href="#seat"><span><strong>내 자리에서 보면</strong><br><span>무대가 어떻게 보이는지 미리 보기</span></span></a>
+      <a id="to-exit" href="#exit"><span><strong>끝나고 언제 나갈까</strong><br><span>덜 막힐 때 나가기</span></span></a>
       <a id="to-plan" href="#plan"><span><strong>하루 일정표와 캘린더</strong><br><span>같이 갈 사람에게 보내기</span></span></a>
-      <a id="to-install" href="#home"><span><strong>홈 화면에 두기</strong><br><span>앱처럼 열고, 전파가 약해도 열려요</span></span></a>
+      <a id="to-guide" href="#guide" hidden><span><strong>공원 둘러보기</strong><br><span>갈 만한 곳, 매점·화장실, 지하철역</span></span></a>
+      <a id="to-lots" href="#lots" hidden><span><strong>먼저 차는 주차장</strong><br><span>어느 주차장이 빨리 차는지</span></span></a>
+      <a id="to-install" href="#home"><span><strong>홈 화면에 두기</strong><br><span>다음엔 한 번에 열어요</span></span></a>
     </nav>
 
     <p class="foot">
-      공연 날짜와 시작 시각은 <a href="https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoList?mid=a20301010100" target="_blank" rel="noopener">올림픽공원 홈페이지 공연 일정</a>에서 확인하세요.<br>
-      데이터: 한국체육산업개발주식회사 「올림픽공원 차량입출차, 공연, 날씨정보 등 연계 데이터」「올림픽공원 입출차 정보」「실시간 주차현황」「공연정보」「공연장 실감형 콘텐츠」(공공데이터포털). 과거 기록으로 본 예상이라 실제와 다를 수 있어요.
+      2025년 기록으로 본 예상이에요. <a href="#home" id="to-how">어떻게 계산했나요</a>
     </p>
   </div>
 </section>
@@ -335,11 +484,13 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
     <div class="timer">
       <button type="button" id="timer-btn">20분 타이머 시작</button>
       <output id="timer-left" class="num big" aria-live="polite" hidden></output>
-      <p class="small">화면을 열어 둔 동안만 알려 드려요. 화면이 꺼지면 소리가 안 날 수 있어요. 기다리는 동안 공원 밤길을 잠깐 걸어 보세요.</p>
+      <p class="small">화면을 열어 둔 동안만 알려 드려요. 화면이 꺼지면 소리가 안 날 수 있어요. <span id="wait-walk">기다리는 동안 공원 밤길을 잠깐 걸어 보세요.</span></p>
     </div>
-    <p class="small" style="margin-top: 14px">비율은 10분 동안 주차장을 빠져나간 차의 수를 견준 거예요. 내가 주차장에서 빠져나오는 데 걸리는 시간(출구 정체)은 기록이 없어 알 수 없어요. 출차 기록이 공원 전체 기준이라 공연장마다 다를 수 있어요.</p>
-    <p class="small" id="exit-src" style="margin-top: 8px"></p>
-    <p class="small" style="margin-top: 6px">지금 주차장 대수: 「올림픽공원 실시간 주차현황」(동2·남2·북2문 주차장 합계). 장기 주차 차량은 출차가 안 찍혀 실제보다 많을 수 있어요.</p>
+    <section class="sect" id="wait-sect" aria-labelledby="wait-h" hidden>
+      <h2 id="wait-h">기다리는 동안 갈 수 있는 곳</h2>
+      <ul class="rows" id="wait-spots"></ul>
+      <a class="hint" href="#guide">공원 둘러보기 전체 보기</a>
+    </section>
   </div>
 </section>
 
@@ -359,18 +510,18 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
       <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
       <p class="scene-chip" id="scene-chip"></p>
     </div>
-    <p class="small" style="margin-top: 6px">끌면 돌아가고, 두 손가락이나 마우스 휠로 확대돼요. 3D: 「공연장 실감형 콘텐츠」 원본 형상 그대로.</p>
+    <p class="small" style="margin-top: 6px">끌면 돌아가고, 두 손가락이나 마우스 휠로 확대돼요.</p>
     <div class="stops" id="day-stops" role="group" aria-label="하루 단계"></div>
     <div id="day-card" aria-live="polite"></div>
     <section class="seat-pick" id="seat-pick" aria-labelledby="seat-h" hidden>
       <h2 id="seat-h" style="font-size: 17px">구역별 시야 미리보기</h2>
-      <p class="small">플로어 앞·뒤, 1·2층 왼쪽·정면·오른쪽의 대표 시점 8곳이에요. 내 좌석 번호의 정확한 시야는 아니에요.</p>
+      <p class="small">내 좌석 번호의 정확한 시야는 아니에요.</p>
       <svg class="seat-map" id="seat-map" viewBox="0 0 340 290" role="img" aria-label="KSPO DOME 객석 위치 그림. 위쪽이 무대."></svg>
       <div class="tier"><span>플로어</span><div class="row two" id="t-floor"></div></div>
       <div class="tier"><span>1층</span><div class="row" id="t-1"></div></div>
       <div class="tier"><span>2층</span><div class="row" id="t-2"></div></div>
       <p class="seat-now" id="seat-now" aria-live="polite"></p>
-      <p class="small">무대 위치와 객석 배치는 공연마다 달라요. 무대가 한쪽 끝에 놓인 공연을 가정했고, 공식 구역 이름 대신 방향으로 나눴어요. 거리는 3D 모델에서 잰 값이에요.</p>
+      <p class="small">무대 위치와 객석 배치는 공연마다 달라요.</p>
     </section>
     <div class="day-nav"><button type="button" id="day-prev">이전 단계</button><button type="button" id="day-next">다음 단계</button></div>
   </div>
@@ -386,9 +537,9 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
     </header>
     <div class="legend" aria-hidden="true">
       <span>주차장</span>
-      <span><i style="background: var(--lv-normal); border: 1px solid var(--line)"></i>보통</span>
+      <span><i style="background: var(--lv-normal); border: 1px solid var(--line)"></i>여유</span>
       <span><i style="background: var(--lv-busy)"></i>붐빔</span>
-      <span><i style="background: var(--lv-very)"></i>매우 붐빔</span>
+      <span><i style="background: var(--lv-very)"></i>거의 만차</span>
     </div>
     <ol class="sched" id="sched" aria-label="시간대별 일정"></ol>
     <div class="plan-actions">
@@ -400,6 +551,55 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
   </div>
 </section>
 
+<!-- 공원 둘러보기: 기다리는 시간에 갈 곳, 편의 시설, 지하철역, 분실물 (「자주 묻는 질문정보」에서 뽑은 값만) -->
+<section class="screen" id="s-guide" hidden>
+  <div class="wrap">
+    <header class="bar">
+      <a class="icon-btn" href="#home" aria-label="첫 화면으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <div><h1 class="big">공원 둘러보기</h1><p class="sub" id="guide-what"></p></div>
+      <button type="button" class="icon-btn help-btn" aria-label="사용법 보기" aria-haspopup="dialog">?</button>
+    </header>
+    <div class="chips when" id="guide-when" role="group" aria-label="언제 기준으로 볼까요" hidden></div>
+    <p class="guide-note" id="guide-note" hidden></p>
+    <section class="sect" id="g-now-sect" aria-labelledby="g-now-h" hidden>
+      <h2 id="g-now-h">갈 만한 곳</h2>
+      <ul class="rows" id="g-now"></ul>
+    </section>
+    <section class="sect" id="g-fac-sect" aria-labelledby="g-fac-h" hidden>
+      <h2 id="g-fac-h">매점·화장실·음수대</h2>
+      <ul class="rows" id="g-fac"></ul>
+    </section>
+    <section class="sect" id="g-lost-sect" aria-labelledby="g-lost-h" hidden>
+      <h2 id="g-lost-h">물건을 잃어버렸다면</h2>
+      <ul class="rows" id="g-lost"></ul>
+      <a class="hint" href="https://www.ksponco.or.kr/olympicpark/board.es?mid=a20708000000&amp;bid=0051" target="_blank" rel="noopener">올림픽공원 홈페이지 유실물 게시판 열기</a>
+    </section>
+    <section class="sect" id="g-rules-sect" aria-labelledby="g-rules-h" hidden>
+      <h2 id="g-rules-h">지켜 주세요</h2>
+      <ul class="plain" id="g-rules"></ul>
+    </section>
+    <p class="foot" id="guide-foot">장소·운영 시간·지하철 출구는 한국체육산업개발 「자주 묻는 질문정보」(공공데이터포털)에 적힌 값이에요. 바뀌었을 수 있어요.</p>
+  </div>
+</section>
+
+<!-- 먼저 차는 주차장: 주차장별 만차 기록 (「주차장 혼잡도 정보」) -->
+<section class="screen" id="s-lots" hidden>
+  <div class="wrap">
+    <header class="bar">
+      <a class="icon-btn" href="#home" aria-label="첫 화면으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <div><h1 class="big">먼저 차는 주차장</h1><p class="sub" id="lots-what"></p></div>
+      <button type="button" class="icon-btn help-btn" aria-label="사용법 보기" aria-haspopup="dialog">?</button>
+    </header>
+    <div id="lots-hot"></div>
+    <section class="sect" aria-labelledby="lots-h">
+      <h2 id="lots-h">먼저 차는 순서</h2>
+      <div class="lots" id="lots-list"></div>
+      <p class="small" id="lots-note" style="margin-top: 12px"></p>
+    </section>
+    <p class="foot">주차장 위치는 올림픽공원 홈페이지의 교통·주차 안내에서 확인하세요.</p>
+  </div>
+</section>
+
 <!-- 사용법 -->
 <dialog class="help" id="help" aria-labelledby="help-h">
   <header class="help-head">
@@ -408,42 +608,67 @@ dialog.help::backdrop { background: rgba(0, 0, 0, .45); }
   </header>
   <div class="help-body">
     <ol class="steps">
-      <li><strong>공연장·날짜·시작 시각 고르기</strong><span>한 번 고르면 기억해 둬요. 다음에 열면 바로 답이 나와요.</span></li>
-      <li><strong>차를 가져갈지 답 보기</strong><span>차로 와도 되면 몇 시 전에 들어오면 되는지, 아니면 지하철을 권해요.</span></li>
-      <li><strong>공연이 끝나면 나가기 안내</strong><span>공연 날 끝날 무렵 첫 화면에 나가기 안내가 떠요. 20분 쉬었다 나가면 덜 막혀요.</span></li>
+      <li><strong>무엇을 하러 가는지, 차를 가져가는지 고르기</strong><span>공연이면 공연장·날짜·시작 시각도 골라요.</span></li>
+      <li><strong>답 보기</strong><span>몇 시에 오면 주차하기 좋은지 알려 드려요.</span></li>
+      <li><strong>공연이 끝나면 나가기 안내</strong><span>20분 쉬었다 나가면 덜 막혀요.</span></li>
     </ol>
-    <section>
-      <h3>권장 도착은 이렇게 정해요</h3>
-      <ul class="plain">
-        <li>시작 1시간 전부터 거꾸로 보며, 주차장이 평소의 2배 아래인 가장 늦은 시각을 골라요.</li>
-        <li>그 시각이 시작보다 2시간 넘게 이르면 지하철을 권해요.</li>
-        <li>비가 오면 비 온 시간대의 기록만큼 줄여서 계산해요.</li>
-        <li>평소: 같은 달, 같은 요일 유형(평일 또는 주말·공휴일), 같은 시각에 공연이 없던 날.</li>
-        <li id="help-nowcast">공연 당일 13시부터는 지금 주차 대수로 남은 4시간을 다시 계산한 "오늘 예보"를 보여 드려요.</li>
-      </ul>
+    <a class="hint" id="help-restart" href="#start">처음 화면부터 다시 보기</a>
+    <section id="facts-sec" hidden>
+      <h3>주차장 기본 정보</h3>
+      <ul class="plain" id="facts"></ul>
     </section>
     <section id="install-sec">
       <h3>홈 화면에 두기</h3>
       <ul class="plain">
         <li>아이폰: Safari 아래쪽 공유 버튼 → "홈 화면에 추가"</li>
         <li>안드로이드: Chrome 오른쪽 위 메뉴 → "홈 화면에 추가" 또는 "앱 설치"</li>
-        <li>한 번 열어 본 화면은 공연장 안처럼 전파가 약해도 열려요. 실시간 주차 숫자만 연결돼야 나와요.</li>
       </ul>
     </section>
-    <section id="facts-sec" hidden>
-      <h3>주차장 기본 정보</h3>
-      <ul class="plain" id="facts"></ul>
-      <p class="small" style="margin-top: 6px">출처: 한국체육산업개발 「자주 묻는 질문정보」(공공데이터포털)</p>
-    </section>
-    <section>
-      <h3>알아 두세요</h3>
-      <ul class="plain">
-        <li id="help-days">2025년 공연 날 기록의 평균으로 본 예상이라 실제와 다를 수 있어요.</li>
-        <li>주차장 기록은 올림픽공원 전체(동2·남2·북2문 주차장) 기준이에요. 주차장 한 곳의 상황은 아니에요.</li>
-        <li>"지금 주차장 N대"는 「실시간 주차현황」 값이에요. 장기 주차 차량은 출차가 안 찍혀 실제보다 많을 수 있어요. 공연 당일에만 보여요.</li>
-        <li>지하철·버스 혼잡은 공공데이터에 없어서 알려 드리지 않아요. 길 찾기는 지도 앱으로 넘겨 드려요.</li>
-      </ul>
-    </section>
+    <!-- 계산 방법 · 데이터 출처 · 한계: 화면마다 흩어져 있던 것을 여기 한 곳에 모았다 -->
+    <details class="basis-box" id="how">
+      <summary>어떻게 계산했나요</summary>
+      <section>
+        <h3>지금 고른 조건의 근거</h3>
+        <div class="basis" id="basis"></div>
+      </section>
+      <section>
+        <h3>권장 도착은 이렇게 정해요</h3>
+        <ul class="plain">
+          <li id="help-occ">주차칸이 얼마나 차는지(사용률)로 정해요. 주차장 안 차량 수를 안내된 주차칸 수로 나눈 값이에요.</li>
+          <li>공연이 클수록 주차장이 더 차서, 고른 공연장의 관람객 규모에 맞춰 계산해요. 그 크기의 공연 날 넷 중 셋은 이보다 덜 찼다는 값(붐비는 날 기준)을 써요. 평일과 주말·공휴일을 따로 봐요.</li>
+          <li>공연에 늦지 않게 오는 시각을 답해요. 시작 1시간 전을 기본으로 하고, 그때 주차칸이 85% 넘게 차 있으면 한 시간 더 일찍 오라고 해요. 85%를 넘으면 "거의 만차", 70%를 넘으면 "붐빔"으로 봐요.</li>
+          <li>차로 갈지 고민이라고 고르면, 권한 시각에도 주차장이 거의 차 있을 때 지하철을 권하고 아니면 차를 권해요.</li>
+          <li>비가 오면 비 온 시간대의 기록만큼 줄여서 계산해요.</li>
+          <li>칸 수는 안내 문구의 어림값이고, 차량 수를 세는 범위와 꼭 같지 않을 수 있어요. 그래서 100%를 넘는 날도 있어요.</li>
+          <li id="help-nowcast">공연 당일 13시부터는 지금 주차 대수로 남은 4시간을 다시 계산해서, 그 답을 보여 드려요.</li>
+        </ul>
+      </section>
+      <section id="help-park" hidden>
+        <h3>공연 없이 공원에 갈 때</h3>
+        <ul class="plain">
+          <li>그 요일에 가장 붐비는 시각을 기준으로, 그 90% 이상이면 "가장 붐빔", 75% 이하면 "여유"로 봤어요.</li>
+          <li id="help-park-days">2025년 요일별 기록의 평균이에요. 공연이 있는 날도 들어 있어요.</li>
+          <li>공휴일만 모은 기록은 없어서 일요일 기록으로 보여 드려요.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>알아 두세요</h3>
+        <ul class="plain">
+          <li id="help-days">2025년 공연 날 기록 가운데 붐비는 날 기준으로 본 예상이라 실제와 다를 수 있어요.</li>
+          <li>주차 대수는 기관 집계 값이고(「실시간 주차현황」은 동2·남2·북2문 구역 기준), 사용률은 안내된 공원 전체 주차칸에 견준 값이라 세는 범위가 다를 수 있어요. 주차장 한 곳의 상황은 아니에요.</li>
+          <li>"지금 주차장"은 「실시간 주차현황」 값이에요. 장기 주차 차량은 출차가 안 찍혀 실제보다 많을 수 있어요. 고른 날짜가 오늘일 때만 보여요.</li>
+          <li>나가기 안내의 비율은 10분 동안 주차장을 빠져나간 차의 수를 견준 거예요. 내가 빠져나오는 데 걸리는 시간(출구 정체)은 기록이 없어 알 수 없어요.</li>
+          <li>"먼저 차는 주차장"은 기록이 남은 날만 모은 경향이에요. 그날 자리가 있는지는 알 수 없고, 주차장 위치는 공공데이터에 없어요.</li>
+          <li>"공원 둘러보기"의 운영 시간과 지하철역·출구는 「자주 묻는 질문정보」에 적힌 값이에요. 바뀌었을 수 있어요.</li>
+          <li>지하철·버스 혼잡은 공공데이터에 없어서 알려 드리지 않아요.</li>
+          <li>3D는 「공연장 실감형 콘텐츠」 원본 형상 그대로예요. 자리에서 본 모습은 대표 시점 8곳이고, 무대가 한쪽 끝에 놓인 공연을 가정했어요.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>데이터 출처</h3>
+        <p class="small">한국체육산업개발주식회사 「올림픽공원 차량입출차, 공연, 날씨정보 등 연계 데이터」「올림픽공원 입출차 정보」「실시간 주차현황」「공연정보」「공연장 실감형 콘텐츠」「주차장 혼잡도 정보」「자주 묻는 질문정보」(공공데이터포털)</p>
+      </section>
+    </details>
   </div>
 </dialog>
 
@@ -470,7 +695,6 @@ const $ = id => document.getElementById(id);
 const DATA = {};
 const pad2 = n => (n < 10 ? '0' : '') + n;
 const iso = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-const times = v => (v / 100).toFixed(1) + '배';
 const SVGNS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -487,30 +711,64 @@ function today() { return iso(new Date()); }
 function defaultDate() {   // 다음 토요일 (오늘이 토요일이면 오늘)
   const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7)); return iso(d);
 }
-const state = { venue: 'kspo-dome', date: defaultDate(), startHour: 18, startMinute: 0, rain: false };
+const state = { mode: 'show', venue: 'kspo-dome', date: defaultDate(), startHour: 18, startMinute: 0, rain: false, car: null };   // mode: 'show' 공연 보러 / 'park' 공원 나들이. car: 차로 가면 true, 차 없이 가면 false, 고민이면 'unsure'
 let firstVisit = true;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (saved) { Object.assign(state, saved); firstVisit = false; }
 } catch (e) { /* 개인 모드 등: 기억 없이 기본값 */ }
+if (state.mode !== 'park') state.mode = 'show';
+if (state.car !== true && state.car !== false && state.car !== 'unsure') state.car = null;   // 아직 안 고름: 차를 물어보기 전에 저장된 선택도 여기 든다 (차로 가는 것으로 보고 답한다)
+const CAR = { yes: true, no: false, unsure: 'unsure' };   // 버튼의 data-car → state.car
+const unsure = () => state.car === 'unsure';
+// 차 없이 오는 사람으로 보고 안내할 것인가: 차 없이 간다고 했거나, 고민이라고 해서 지하철을 권한 경우
+const noCar = () => state.car === false || (unsure() && suggestion() === 'subway');
 // 지난 공연이면 새로 (단, 자정 넘겨 끝나는 공연은 나가기 안내가 끝날 때까지 그대로 둔다: 종료 + 90분)
 function showOver() {
   const end = new Date(state.date + 'T00:00:00').getTime() + (state.startHour * 60 + state.startMinute + 120 + 90) * 60e3;
   return Date.now() > end;
 }
-if (state.date < today() && showOver()) state.date = defaultDate();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+if (state.date < today() && (state.mode === 'park' || showOver())) state.date = defaultDate();   // 나들이는 지난 날짜를 볼 일이 없다
+let picked = !firstVisit;   // 고른 적이 있는가 (방문 목적 화면의 '지난번에 고른 대로 바로 보기')
+function save() { picked = true; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
 const venue = () => VENUES.find(v => v.id === state.venue) || VENUES[0];
 
 /* ── 계산 묶음: 화면 여러 곳이 같은 답을 쓰도록 한곳에서 ── */
 function compute() {
   const kind = Logic.dayType(state.date);
-  const S = DATA.show;
-  const advice = Logic.arrivalAdvice({ profile: S.profile[kind], startHour: state.startHour, rain: state.rain, rainFactor: S.rain_factor });
+  const S = DATA.show, occ = DATA.occ.show[kind], f = state.rain ? S.rain_factor : 1;
+  // 주차칸 사용률(%)로 판단한다. 공연 크기에 따라 차는 정도가 크게 달라서, 고른 공연장의 대표 관람객 수로 그 크기 공연 날의 '붐비는 날'을 계산해 쓴다.
+  // (식이나 공연장 값이 없으면 공연 날 전체의 붐비는 날 기준으로)
+  const model = (DATA.occ.by_audience || {})[kind], audience = (DATA.occ.venue_audience || {})[state.venue];
+  const sized = !!(model && audience), base0 = sized ? Logic.audienceProfile(model, audience) : occ.busy;
+  const opt = { startHour: state.startHour, rain: state.rain, rainFactor: S.rain_factor, very: Logic.OCC.very };
+  let advice = Logic.arrivalPlan({ profile: base0, ...opt }), profile = base0, flow = null;
+  // 공연 당일 오후에 지금 주차 대수를 알면 그 흐름으로 남은 시간대를 다시 본다. 화면에 답은 하나여야 하므로 이때는 이 답을 쓴다
+  if (liveN !== null && state.date === today()) {
+    const t = new Date();
+    const n = Logic.nowcast({ live: liveN, nowHour: t.getHours(), month: t.getMonth() + 1, dayKind: kind, base: DATA.base, profile: base0, plan: true, ...opt });
+    if (n) { advice = n.advice; profile = n.profile; flow = n; }
+  }
   const showMinutes = (DATA.exit.show_minutes[state.venue] || { median: 120 }).median;
   const exit = Logic.exitPlan({ startHour: state.startHour, startMinute: state.startMinute, showMinutes, decay: DATA.exit.exit_decay });
-  return { kind, advice, exit, showMinutes, idx: S.profile[kind].map(v => v * (state.rain ? S.rain_factor : 1)) };
+  return { kind, advice, exit, showMinutes, occ, flow, base0, model: sized ? model : null, audience: sized ? audience : null, busy: profile.map(v => v * f) };
 }
+// 오늘 공연을 보고 있고 아직 시작 전이면 지금 시(時), 아니면 null
+const showNowHour = () => state.date === today() && new Date().getHours() < state.startHour ? new Date().getHours() : null;
+// '고민이에요'를 고른 사람에게 권할 교통편 ('car' | 'subway')
+function suggestion(c) {
+  if (!DATA.occ) return 'car';
+  if (isPark()) {   // 나들이: 그날 공연이 있는지 모르므로, 권하는 시각이 공연 있는 붐비는 날에도 거의 만차가 아니면 차
+    const p = computePark(), b = DATA.occ.show[Logic.dayType(state.date)].busy;
+    const h = !p.pick ? p.advice.busyHours[0] : p.pick.kind === 'before' ? p.pick.hour - 1 : p.pick.hour;
+    return Logic.levelOf(b[h], Logic.OCC) === 'very' ? 'subway' : 'car';
+  }
+  if (!DATA.show) return 'car';
+  return Logic.suggestTransport({ advice: (c || compute()).advice, nowHour: showNowHour() });
+}
+const kindName = c => c.kind === 'weekend' ? '주말·공휴일' : '평일';
+// 시각 묶음을 말로: [13,14,15,16,17] → "13~17시대" (17시대 = 17:00~17:59. "13~18시"라고 쓰면 18시까지로 읽힌다)
+const hoursText = hours => Logic.hourRanges(hours).map(([s, e]) => s === e ? `${s}시대` : `${s}~${e}시대`).join(', ');
 
 /* ── 첫 화면 그리기 ── */
 function renderPickers() {
@@ -538,142 +796,190 @@ function renderPickers() {
   $('times').replaceChildren(...STARTS.map(h => el('button', { type: 'button', class: 'time num', 'data-start': String(h), 'aria-pressed': String(h === state.startHour), text: h + ':00',
     onclick: () => { state.startHour = h; state.startMinute = 0; update(); } })));
   $('rain').checked = state.rain;
+  for (const b of document.querySelectorAll('#cars .chip')) b.setAttribute('aria-pressed', String(state.car === CAR[b.dataset.car]));
 }
 const ICONS = {   // 차·지하철 그림 (선 아이콘)
+  ask: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8"/><path d="M12 16.9v.1"/></svg>',
+  show: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
   car: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-6h14l2 6v4H3z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>',
   subway: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-4M15 21l2-4"/><circle cx="9" cy="14" r="0.8"/><circle cx="15" cy="14" r="0.8"/></svg>',
+  park: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l4.5 6.5H14l4 6H6l4-6H7.5z"/><path d="M12 15.5V21"/></svg>',
 };
 function renderAnswer(c) {
   const a = c.advice, e = c.exit, d = new Date(state.date + 'T00:00:00');
   $('t-venue').textContent = venue().name;
   $('what').textContent = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} (${WK[d.getDay()]}) ${pad2(state.startHour)}:00 공연`;
-  $('t-icon').innerHTML = ICONS[a.mode];
-  const busyFrom = a.firstVeryBusyHour !== null ? `${a.firstVeryBusyHour}시부터 주차장이 평소의 2배를 넘어요.` : '';
-  const leaveMin = e.endHour * 60 + e.endMinute + e.wait.minutes;
-  if (a.mode === 'car') {
-    $('answer-title').textContent = '차로 와도 돼요';
-    $('answer-sub').textContent = `${pad2(a.arriveHour)}:00 전에 들어오세요. ` +
-      (busyFrom || `시작 1시간 전 주차장은 평소의 ${times(c.idx[state.startHour - 1])} 정도예요.`);
-    $('stub-k').textContent = '도착';
-    $('stub-v').textContent = pad2(a.arriveHour) + ':00';
-    $('stub-k2').textContent = e.showRatios ? `출차 ${pad2(Math.floor(leaveMin / 60) % 24)}:${pad2(leaveMin % 60)}` : `끝 ${e.endLabel.replace(' (다음 날)', '')}`;
-  } else {
-    $('answer-title').textContent = '지하철을 권해요';
-    $('answer-sub').textContent = a.arriveHour !== null
-      ? `그래도 차로 온다면 ${pad2(a.arriveHour)}:00 전에 들어오세요. ${busyFrom}`
-      : '시작 전 내내 주차장이 평소의 2배를 넘어요.';
-    $('stub-k').textContent = '차라면 도착';
-    $('stub-v').textContent = a.arriveHour !== null ? pad2(a.arriveHour) + ':00' : '—';
-    $('stub-k2').textContent = '지하철 추천';
-  }
-  renderFee(c);
-  applySelection(c);
-  $('stub').setAttribute('aria-label', `${$('stub-k').textContent} ${$('stub-v').textContent}, ${$('stub-k2').textContent}`);
-  renderMapLinks(a.mode);
   renderBasis(c);
+  // 오늘 공연을 보고 있으면 지금 시각도 따진다: 권한 시각이 이미 지났는데 "12시 전에 오세요"라고 하지 않도록
+  const nowH = showNowHour();
+  const late = nowH !== null && a.arriveHour !== null && nowH > a.arriveHour;   // 권한 시각이 지났다 = 지금부터 시작 전까지 거의 만차
+  const ask = unsure() ? suggestion(c) : null;   // 고민이라고 한 사람에게는 차·지하철 가운데 하나를 골라 준다
+  if (ask === 'subway') { renderNoCarAnswer(c, { nowH, late }); return; }
+  if (noCar()) { renderNoCarAnswer(c); return; }
+  // 차로 온다고 한 사람에게 지하철로 오라고 하지 않는다. 언제 오면 주차하기 좋은지를 제목(굵은 글씨)으로 답한다
+  $('t-icon').innerHTML = ICONS.car;
+  const leaveMin = e.endHour * 60 + e.endMinute + e.wait.minutes;
+  if (a.arriveHour === null || late) {   // 권할 시각이 없다 (10시부터 내내 거의 만차이거나, 이미 지났거나)
+    $('answer-title').textContent = late ? '지금은 주차장이 거의 꽉 차요' : '주차장이 일찍부터 꽉 차요';
+    $('answer-sub').textContent = (late ? '공연 시작까지 계속 붐벼요.' : '공연 전 내내 거의 만차예요.') + ' 자리 찾는 시간을 넉넉히 잡으세요.';
+    $('stub-k').textContent = '공연 시작';
+    $('stub-v').textContent = pad2(state.startHour) + ':00';
+  } else {
+    // 권장 도착 뒤로 꽉 차는 시각이 있으면 "그 전에", 없으면(시작 1시간 전이 권장 도착이면) "그쯤" 오라고 한다
+    const early = (nowH !== null ? a.fullBefore.filter(h => h >= nowH) : a.fullBefore);   // 오늘이면 이미 지난 시각은 말하지 않는다
+    const by = a.firstVeryBusyHour !== null;
+    $('answer-title').textContent = by && nowH === a.arriveHour ? '지금 오면 돼요' : by ? `${pad2(a.arriveHour)}:00 전에 오세요` : `${pad2(a.arriveHour)}:00쯤 오면 돼요`;
+    $('answer-sub').textContent = by
+      ? `${a.firstVeryBusyHour}시부터 공연 시작까지는 주차장이 거의 꽉 차요.`
+      : early.length ? `${hoursText(early)}는 주차장이 거의 꽉 차요.` : '주차장에 여유가 있는 시각이에요.';
+    $('stub-k').textContent = '도착';
+    $('stub-v').textContent = by && nowH === a.arriveHour ? '지금' : pad2(a.arriveHour) + ':00';
+    if (a.level === 'tight' || a.level === 'full') {   // 권한 시각에도 주차장이 거의 차 있다: 늦지 않게 올 시각과, 어떤 상황인지 한 줄
+      $('answer-title').textContent = nowH === a.arriveHour ? '지금 오세요' : `${pad2(a.arriveHour)}:00까지 오세요`;
+      $('answer-sub').textContent = a.level === 'full' ? '주차장이 만차일 수 있어요. 자리 찾는 시간을 넉넉히 잡으세요.' : '주차장이 거의 차 있어 자리 찾는 데 시간이 걸려요.';
+      $('stub-v').textContent = nowH === a.arriveHour ? '지금' : pad2(a.arriveHour) + ':00';
+    }
+    if (ask === 'car') {   // 고민이라고 한 사람: 제목은 "차로 와도 돼요", 언제 오면 되는지는 그 아래로
+      $('answer-sub').textContent = $('answer-title').textContent + '. ' + $('answer-sub').textContent;
+      $('answer-title').textContent = '차로 와도 돼요';
+    }
+  }
+  $('stub-k2').textContent = e.showRatios ? `출차 ${pad2(Math.floor(leaveMin / 60) % 24)}:${pad2(leaveMin % 60)}` : `끝 ${e.endLabel.replace(' (다음 날)', '')}`;
+  renderFee(c, late ? nowH : a.arriveHour);
+  // 일찍 와서 편하게 대고 싶은 사람을 위한 선택지 한 줄 (답이 아니다): 거의 만차가 되기 전 시각
+  const easy = $('easy'), showEasy = !late && a.arriveHour !== null && a.easyHour !== null && a.easyHour !== undefined && (nowH === null || nowH <= a.easyHour);
+  easy.hidden = !showEasy;
+  if (showEasy) easy.textContent = `${pad2(a.easyHour)}:00쯤 오면 자리 찾기 쉬워요.`;
+  renderWaitHint(late ? null : a.leadHours);
+  $('stub').setAttribute('aria-label', `${$('stub-k').textContent} ${$('stub-v').textContent}, ${$('stub-k2').textContent}`);
+  renderMapLinks('car');
   rainEdge(c);
 }
-// 길찾기: 지하철을 권하면 역, 차로 오면 공원 주차장으로
+// 차 없이 가는 사람: 주차 답(도착 시각·주차비·출차) 대신 지하철로 오는 안내
+// why: 고민이라고 해서 지하철을 권하는 경우 ({ nowH, late }). 차로 오면 어떤지를 한 줄로 덧붙인다
+function renderNoCarAnswer(c, why) {
+  const e = c.exit, a = c.advice;
+  $('t-icon').innerHTML = ICONS.subway;
+  if (why) {
+    let sub;
+    if (a.arriveHour === null) sub = '주차장이 공연 전 내내 거의 꽉 차요.';
+    else if (why.late) sub = '지금은 주차장이 거의 꽉 차요.';
+    else if (a.level === 'full') sub = '차로 오면 주차장이 만차일 수 있어요.';
+    else {   // 권한 시각에도 주차장이 거의 차 있는 날
+      const when = why.nowH === a.arriveHour ? '지금' : `${pad2(a.arriveHour)}:00까지`;
+      sub = `차로 오면 ${when} 와야 하고 자리 찾는 데 시간이 걸려요.`;
+    }
+    $('answer-title').textContent = '지하철이 편해요';
+    $('answer-sub').textContent = sub;
+  } else {
+    $('answer-title').textContent = '지하철로 편하게 오세요';
+    $('answer-sub').textContent = '주차 걱정 없이 공연 시간에 맞춰 오면 돼요.';
+  }
+  $('stub-k').textContent = '공연 시작';
+  $('stub-v').textContent = pad2(state.startHour) + ':00';
+  $('stub-k2').textContent = `끝 ${e.endLabel.replace(' (다음 날)', '')}`;
+  $('stub').setAttribute('aria-label', `공연 시작 ${pad2(state.startHour)}:00, 끝 ${e.endLabel}`);
+  $('fee').hidden = true; $('easy').hidden = true;
+  const hint = $('wait-hint');
+  hint.hidden = !DATA.guide; hint.textContent = '일찍 온다면 공원에서 갈 만한 곳 보기';
+  renderMapLinks('subway');
+}
+// 차 없이 가는 사람에게 보여 줄 가까운 역 (공원 둘러보기의 '지하철로 올 때'와 같은 줄)
+function renderStations() {
+  const rows = noCar() && DATA.guide ? subwayRows(DATA.guide) : [];
+  $('stations').hidden = rows.length === 0;
+  $('station-rows').replaceChildren(...rows.map(rowEl));
+}
+// 일찍 도착해 공연까지 2시간 넘게 남으면 공원에서 갈 만한 곳(둘러보기)으로 이어 준다
+function renderWaitHint(lead) {
+  const a = $('wait-hint');
+  if (!DATA.guide || lead === null || lead < 2) { a.hidden = true; return; }
+  a.textContent = `공연까지 ${lead}시간, 공원에서 갈 만한 곳 보기`; a.hidden = false;
+}
+$('wait-hint').addEventListener('click', () => { guideWhen = isPark() ? 'now' : 'arrive'; });
+$('to-guide').addEventListener('click', () => { guideWhen = 'now'; });
+// 길찾기: 차 없이 오면 역, 차로 오면 공원 주차장으로
 const MAPQ = { subway: ['올림픽공원역', '올림픽공원역 길찾기'], car: ['올림픽공원 주차장', '주차장 길찾기'] };
 function renderMapLinks(mode) {
-  const [q, label] = MAPQ[mode], F = DATA.facts || {}, enc = encodeURIComponent(q);
+  const [q, label] = MAPQ[mode], enc = encodeURIComponent(q);
   const kids = [el('a', { href: 'https://map.naver.com/p/search/' + enc, target: '_blank', rel: 'noopener', text: label + ' (네이버)' }),
     el('a', { href: 'https://map.kakao.com/?q=' + enc, target: '_blank', rel: 'noopener', text: '카카오맵' })];
-  if (mode === 'car' && F.booths && F.booths.length) kids.push(el('span', { class: 'small', style: 'flex-basis: 100%', text: `주차 매표소: ${F.booths.join(', ')}. 공연장과 가까운 주차장은 올림픽공원 홈페이지 교통·주차 안내에서 확인하세요.` }));
   $('maplinks').replaceChildren(...kids); $('maplinks').hidden = false;
 }
-// 이 답의 근거: 판단 기준, 쓴 자료와 표본, 못 하는 것
+// 지금 고른 조건의 근거: 사용법의 '어떻게 계산했나요' 안에 적는다 (화면에는 답만 두고 계산 이야기는 한 곳에)
 function renderBasis(c) {
-  const S = DATA.show, rainPct = Math.round((1 - S.rain_factor) * 100);
+  const S = DATA.show, O = DATA.occ, D = DATA.exit.exit_decay, e = c.exit, rainPct = Math.round((1 - S.rain_factor) * 100), sm = DATA.exit.show_minutes[state.venue] || {};
   const line = (k, v) => el('span', {}, el('b', { text: k + ' ' }), v);
   $('basis').replaceChildren(
-    line('판단 기준', '공연 날 주차장이 평소의 2배를 넘기 전에 도착하도록 권해요. 그 시각이 시작보다 2시간 넘게 이르면 지하철을 권해요.'),
-    line('자료', `2025년 공연 날 ${S.공연일수}일의 시간대별 주차 대수. 평소 = 같은 달·같은 요일 유형·같은 시각에 공연이 없던 날.`),
+    unsure() ? line('안내 기준', `차로 갈지 고민이라고 골라서 ${suggestion(c) === 'subway' ? '지하철을' : '차를'} 권했어요. 권한 시각에도 주차장이 거의 차 있거나, 오늘인데 그 시각이 지났으면 지하철을 권하고 아니면 차를 권해요.`)
+      : noCar() ? line('안내 기준', '차 없이 간다고 골라서, 주차 안내 대신 지하철로 오는 안내를 보여 드려요.') : '',
+    line('판단 기준', `공연에 늦지 않게 오는 시각을 답해요. 기관 안내("공연 시간이 임박하면 1시간가량 여유")에 따라 시작 1시간 전을 기본으로 하고, 그때 주차칸이 ${Logic.OCC.very}% 넘게 차 있으면("거의 만차") 한 시간 더 일찍 오라고 해요. 그 시각에도 ${Logic.OCC.very}%를 넘으면 자리 찾는 데 시간이 걸린다고, 100%를 넘으면 만차일 수 있다고 알려요. 차로 온다고 한 사람에게 지하철을 권하지는 않아요.`),
+    c.model ? line('공연 크기', `${venue().name} 공연은 관람객 ${fmt(c.audience)}명으로 보고 계산했어요. 공연장별 관람객 수는 2025년 기록에서 어림한 값이에요. 2025년 ${kindName(c)} 공연 날 ${c.model.days}일을 보면 관람객이 천 명 많을 때마다 공연 1시간 전 주차칸이 ${c.model.per_k[state.startHour - 1]}%p 더 찼어요.`) : '',
+    line('사용률', `주차장 안 차량 수 ÷ 안내된 주차칸 ${fmt(O.capacity)}칸. 칸 수는 「자주 묻는 질문정보」의 "2800여대"예요. 장애인·대형(버스) 칸을 따로 센 자료는 없어 전체 칸으로 계산해요.`),
+    line('자료', `2025년 ${kindName(c)} 공연 날 ${c.occ.days}일의 시간대별 주차 대수와 그날 관람객 수. ${c.model ? '같은 크기의 공연 날 넷 중 셋은 이보다 덜 찼다는 값' : '넷 중 셋은 이보다 덜 찼다는 값'}(붐비는 날 기준)을 써요.` + (O.excluded_months.length ? ` 집계 범위가 다른 ${O.excluded_months.join('·')}월은 뺐어요.` : '')),
+    c.flow ? line('오늘 흐름', `지금 주차 대수가 2025년 공연 날 이 시각보다 ${Math.abs(c.flow.deviationPct)}% ${c.flow.deviationPct >= 0 ? '많아서' : '적어서'}, 앞으로 4시간을 그만큼 올리거나 내려 다시 계산했어요.`) : '',
     line('비 보정', `2025년 공연 날 중 비 온 ${S.rain_hours}시간은 비 안 온 시간보다 주차 대수가 평균 ${rainPct}% 적었어요.`),
+    line('끝나는 시각', `「공연정보」의 ${venue().name} 공연 ${sm.n || ''}편 공연 시간 중앙값 ${c.showMinutes}분으로 계산했어요.`),
+    line('나가기', e.showRatios
+      ? `「올림픽공원 입출차 정보」 2024년 7월, 저녁에 출차가 몰린 ${D.저녁수}일을 모아 가장 몰린 10분을 100으로 보면 10분 뒤 ${Math.round(D.ratio[1] * 100)}, 20분 뒤 ${Math.round(D.ratio[2] * 100)}이었어요.`
+      : '출차 몰림 기록은 20~23시에 끝나는 공연 것이라, 이 공연에는 쓰지 않았어요.'),
     line('가정', '고른 날 고른 시각에 공연이 있다고 보고 계산해요. 큰 공연 하나인 날과 여러 공연이 겹치는 날은 아직 구분하지 못해요.'),
-    line('모르는 것', '주차장에 자리가 남는지(만차 여부)는 공공데이터에 없어 알려 드리지 못해요.'));
+    line('모르는 것', `그날 실제로 자리가 남는지는 알 수 없어요. ${c.occ.days}일 가운데 ${c.occ.over_days}일은 기록된 차가 안내된 칸 수보다 많았어요.`));
 }
-// 비 체크 하나로 답이 바뀌면 경계선이라고 알리고 맑은 날 기준도 보여 준다
+// 비 체크 하나로 답이 바뀌었으면 한마디만 덧붙인다
 function rainEdge(c) {
-  if (!state.rain) return;
-  const dry = Logic.arrivalAdvice({ profile: DATA.show.profile[c.kind], startHour: state.startHour, rain: false, rainFactor: DATA.show.rain_factor });
+  if (!state.rain || c.flow) return;
+  const dry = Logic.arrivalPlan({ profile: c.base0, startHour: state.startHour, rain: false, rainFactor: DATA.show.rain_factor, very: Logic.OCC.very });
   const a = c.advice;
-  if (dry.mode === a.mode && dry.arriveHour === a.arriveHour) return;
-  const was = dry.mode === 'subway' ? '지하철을 권하고' : '차로 와도 되고';
-  $('answer-sub').textContent += ` 맑은 날 기준으로는 ${was}${dry.arriveHour !== null ? ' ' + pad2(dry.arriveHour) + ':00 전 도착이에요' : ''}. 비 효과(약 ${Math.round((1 - DATA.show.rain_factor) * 100)}%)로 경계선을 넘은 거라 여유 있게 오세요.`;
+  if (dry.arriveHour === a.arriveHour) return;
+  $('answer-sub').textContent += ' 비가 안 오면 더 붐비니 여유 있게 오세요.';
 }
-// 주차비 예상: 「자주 묻는 질문정보」의 요금(10분당 600원)으로 도착~출차 시간을 계산
-function renderFee(c, inHour) {
-  const F = DATA.facts || {}, a = c.advice, e = c.exit, box = $('fee');
-  const arr = inHour !== undefined ? inHour : a.arriveHour;
-  if (!F.fee_per_10min || arr === null) { box.hidden = true; return; }
+// 주차비 예상: 「자주 묻는 질문정보」의 요금(10분당 600원)으로 도착~출차 시간을 계산. 화면에는 금액만
+function feeFor(c, inHour) {   // inHour 에 들어와 공연 끝나고(저녁 공연은 20분 쉬고) 나갈 때의 주차비. 요금 자료가 없으면 null
+  const F = DATA.facts || {}, e = c.exit;
+  if (!F.fee_per_10min || inHour === null || inHour === undefined) return null;
   const end = e.endHour * 60 + e.endMinute + (e.nextDay ? 1440 : 0);
   const out = end + (e.showRatios ? e.wait.minutes : 0);
-  const fee = Logic.parkingFee({ inMinute: arr * 60, outMinute: out, feePer10: F.fee_per_10min });
-  box.hidden = false; box.replaceChildren(a.mode === 'car' || inHour !== undefined ? '주차비 약 ' : '차라면 주차비 약 ', el('b', { text: fmt(fee) + '원' }),
-    ` (10분 ${fmt(F.fee_per_10min)}원` + (F.discount_pct ? `, 경차·장애인 등 ${F.discount_pct}% 할인)` : ')'));
+  return Logic.parkingFee({ inMinute: inHour * 60, outMinute: out, feePer10: F.fee_per_10min });
+}
+function renderFee(c, inHour) {   // inHour: 들어오는 시각 (권한 시각이 지났으면 지금)
+  const fee = feeFor(c, inHour), box = $('fee');
+  if (fee === null) { box.hidden = true; return; }
+  box.hidden = false; box.replaceChildren('주차비 약 ', el('b', { text: fmt(fee) + '원' }));
 }
 function renderBars(c) {
   const g = $('bars'); g.replaceChildren();
-  const X0 = 34, X1 = 352, Y0 = 122, Y1 = 14, H0 = 10, H1 = 23, V0 = 80, V1 = 260, n = H1 - H0 + 1;
+  // 높이는 주차칸이 얼마나 차는지(점선이 만차). 숫자 대신 색으로 읽는다: 여유 · 붐빔 · 거의 만차
+  const X0 = 34, X1 = 352, Y0 = 122, Y1 = 14, H0 = 10, H1 = 23, V1 = 110, n = H1 - H0 + 1;
   const bw = (X1 - X0) / n;
-  const y = v => Y0 - (Math.min(Math.max(v, V0), V1) - V0) * (Y0 - Y1) / (V1 - V0);
+  const y = v => Y0 - Math.min(Math.max(v, 0), V1) * (Y0 - Y1) / V1;
   const col = { normal: 'var(--lv-normal)', busy: 'var(--lv-busy)', very: 'var(--lv-very)' };
   g.append(sv('line', { x1: X0, y1: y(100), x2: X1, y2: y(100), stroke: 'var(--line)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
-    sv('text', { x: X0 - 4, y: y(100) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)' }, '평소'),
-    sv('text', { x: X0 - 4, y: y(200) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)' }, '2배'));
+    sv('text', { x: X0 - 4, y: y(100) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)' }, '만차'));
+  if (selHour !== null) g.append(sv('rect', { 'data-mark': 'picked', x: X0 + (selHour - H0) * bw, y: 4, width: bw, height: Y0 - 2, rx: 4, fill: 'var(--ink)', 'fill-opacity': 0.08 }));   // 고른 시각은 세로 띠로
   for (let h = H0; h <= H1; h++) {
-    const v = c.idx[h], x = X0 + (h - H0) * bw + 2;
-    g.append(sv('rect', { x, y: y(v), width: bw - 4, height: Math.max(2, Y0 - y(v)), rx: 2, fill: col[Logic.levelOf(v)] }));
+    const v = c.busy[h], x = X0 + (h - H0) * bw + 2;
+    g.append(sv('rect', { 'data-bar': String(h), x, y: y(v), width: bw - 4, height: Math.max(2, Y0 - y(v)), rx: 2, fill: col[Logic.levelOf(v, Logic.OCC)] }));
     if (h % 2 === 0) g.append(sv('text', { x: x + (bw - 4) / 2, y: 140, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }, h + '시'));
-    // 도착 표시: 막대로 고른 시각이 있으면 그 시각, 없으면 추천 시각. 고른 경우 원래 추천은 옅게 '추천'
-    const picked = selHour !== null && selHour < state.startHour;
-    const arriveAt = picked ? selHour : c.advice.arriveHour;
-    const mark = h === arriveAt ? 'arrive' : h === state.startHour ? 'start' : (picked && h === c.advice.arriveHour) ? 'recommend' : '';
-    if (mark) {
-      const faint = mark === 'recommend';
-      g.append(sv('rect', { 'data-mark': mark, 'data-hour': String(h), x: x - 2, y: y(v) - 2, width: bw, height: Y0 - y(v) + 4, rx: 3, fill: 'none',
-        stroke: faint ? 'var(--muted)' : 'var(--ink)', 'stroke-width': faint ? 1.5 : 2, 'stroke-dasharray': mark === 'arrive' ? 'none' : '4 3' }),
-        sv('text', { x: x + (bw - 4) / 2, y: y(v) - 6, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': faint ? 500 : 700, fill: faint ? 'var(--muted)' : 'var(--ink)' },
-          { arrive: '도착', start: '시작', recommend: '추천' }[mark]));
-    }
-  }
-  if (selHour !== null && selHour >= state.startHour) {   // 공연 시작 뒤 시각을 고르면 세로 띠로만 표시
-    const x = X0 + (selHour - H0) * bw;
-    g.insertBefore(sv('rect', { x, y: 4, width: bw, height: Y0 - 2, rx: 4, fill: 'var(--ink)', 'fill-opacity': 0.08 }), g.firstChild);
+    const mark = h === c.advice.arriveHour ? 'arrive' : h === state.startHour ? 'start' : '';
+    if (mark) g.append(sv('rect', { 'data-mark': mark, 'data-hour': String(h), x: x - 2, y: y(v) - 2, width: bw, height: Y0 - y(v) + 4, rx: 3, fill: 'none',
+        stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': mark === 'arrive' ? 'none' : '4 3' }),
+      sv('text', { x: x + (bw - 4) / 2, y: y(v) - 6, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: 'var(--ink)' }, mark === 'arrive' ? '도착' : '시작'));
   }
   renderBarHits(c, H0, H1);
-  g.setAttribute('aria-label', `${c.kind === 'weekend' ? '주말·공휴일' : '평일'} 공연 날 10시부터 23시까지 주차장 혼잡. ` +
+  g.setAttribute('aria-label', `${kindName(c)} 공연 날 10시부터 23시까지 주차장이 붐비는 정도. ` +
     (c.advice.arriveHour !== null ? `권장 도착 ${c.advice.arriveHour}시, ` : '') + `${state.startHour}시 시작.`);
-  $('chart-src').textContent = `2025년 공연 날 ${DATA.show.공연일수}일 평균. 평소 = 같은 달·같은 요일 유형·같은 시각에 공연이 없던 날.` + (state.rain ? ` 비 온 시간 기록(약 ${Math.round((1 - DATA.show.rain_factor) * 100)}% 적음)을 반영했어요.` : '');
 }
-// 막대에서 도착 시각을 골랐으면 안내표를 그 시각 기준으로 바꾼다 (공연 시작 뒤 시각은 제외)
-function applySelection(c) {
-  const btn = $('ticket-reset');
-  if (selHour === null || selHour >= state.startHour) { btn.hidden = true; return; }
-  const F = DATA.facts || {};
-  const w = Logic.whatIf({ profile: DATA.show.profile[c.kind], rain: state.rain, rainFactor: DATA.show.rain_factor, hour: selHour,
-    startHour: state.startHour, advice: c.advice, exit: c.exit, feePer10: F.fee_per_10min });
-  const e = c.exit, out = e.endHour * 60 + e.endMinute + (e.showRatios ? e.wait.minutes : 0);
-  $('t-icon').innerHTML = ICONS.car;
-  $('answer-title').textContent = { normal: '이 시각엔 여유 있어요', busy: '이 시각엔 조금 붐벼요', very: '이 시각엔 매우 붐벼요' }[w.level];
-  const rel = w.lateHours === null ? '' : w.lateHours === 0 ? '권장 도착 시각이에요.'
-    : w.lateHours > 0 ? `권장 도착(${pad2(c.advice.arriveHour)}:00)보다 ${w.lateHours}시간 늦어요.` : `권장 도착(${pad2(c.advice.arriveHour)}:00)보다 ${-w.lateHours}시간 일러요.`;
-  $('answer-sub').textContent = `${pad2(selHour)}:00 도착이면 주차장이 평소의 ${times(w.index)}예요. ${rel}` + (w.level === 'very' ? ' 이보다 늦으면 지하철이 편해요.' : '');
-  $('stub-k').textContent = '고른 도착';
-  $('stub-v').textContent = pad2(selHour) + ':00';
-  $('stub-k2').textContent = `출차 ${pad2(Math.floor(out / 60) % 24)}:${pad2(out % 60)}`;
-  renderMapLinks(w.level === 'very' ? 'subway' : 'car');
-  renderFee(c, selHour);
-  btn.hidden = false;
+function selectHour(h) {
+  selHour = h;
+  if (isPark()) { renderParkBars(computePark()); return; }
+  renderBars(compute());   // 위의 답은 그대로 두고, 그래프 아래에만 그 시각을 보여 준다
 }
-function selectHour(h) { selHour = h; const c = compute(); renderAnswer(c); renderBars(c); }
-$('ticket-reset').addEventListener('click', () => selectHour(null));
 
-// 막대 위에 겹친 투명 버튼: 누르면 "그 시각에 도착하면?"
+// 막대 위에 겹친 투명 버튼: 누르면 그 시각이 어떤지
 function renderBarHits(c, H0, H1) {
   const hits = [];
-  for (let h = H0; h <= H1; h++) hits.push(el('button', { type: 'button', 'data-hour': String(h), 'aria-pressed': String(h === selHour), 'aria-label': `${h}시에 도착하면`,
+  for (let h = H0; h <= H1; h++) hits.push(el('button', { type: 'button', 'data-hour': String(h), 'aria-pressed': String(h === selHour), 'aria-label': `${h}시에 오면`,
     onclick: () => selectHour(selHour === h ? null : h) }));
   $('bar-hits').replaceChildren(...hits);
   renderBarDetail(c);
@@ -681,105 +987,204 @@ function renderBarHits(c, H0, H1) {
 function renderBarDetail(c) {
   const box = $('bar-detail');
   if (selHour === null) { box.hidden = true; return; }
-  const F = DATA.facts || {};
-  const w = Logic.whatIf({ profile: DATA.show.profile[c.kind], rain: state.rain, rainFactor: DATA.show.rain_factor, hour: selHour,
-    startHour: state.startHour, advice: c.advice, exit: c.exit, feePer10: F.fee_per_10min });
-  const word = { normal: '보통', busy: '붐빔', very: '매우 붐빔' }[w.level];
-  const rel = w.afterStart ? '공연 시작 뒤예요.'
-    : w.lateHours === null ? '' : w.lateHours === 0 ? '권장 도착 시각이에요.'
-    : w.lateHours > 0 ? `권장 도착(${pad2(c.advice.arriveHour)}:00)보다 ${w.lateHours}시간 늦어요.` : `권장 도착(${pad2(c.advice.arriveHour)}:00)보다 ${-w.lateHours}시간 일러요.`;
-  const e = c.exit, out = e.endHour * 60 + e.endMinute + (e.showRatios ? e.wait.minutes : 0);
+  const lv = Logic.levelOf(c.busy[selHour], Logic.OCC), F = DATA.facts || {}, e = c.exit;
+  const out = e.endHour * 60 + e.endMinute + (e.nextDay ? 1440 : 0) + (e.showRatios ? e.wait.minutes : 0);
+  const fee = F.fee_per_10min && selHour < state.startHour ? Logic.parkingFee({ inMinute: selHour * 60, outMinute: out, feePer10: F.fee_per_10min }) : null;
   box.hidden = false;
-  box.replaceChildren(el('strong', { text: `${pad2(selHour)}:00에 도착하면` }),
-    el('span', { class: 'lv' }, el('i', { style: `background: var(--lv-${w.level})` }), `주차장 평소의 ${times(w.index)}, ${word}`),
-    rel ? el('span', { text: rel }) : '',
-    w.fee && !w.afterStart ? el('span', { text: `주차비 약 ${fmt(w.fee)}원 (출차 ${pad2(Math.floor(out / 60) % 24)}:${pad2(out % 60)}까지)` }) : '');
+  box.replaceChildren(el('strong', { text: `${pad2(selHour)}:00에 오면` }),
+    el('span', { class: 'lv' }, el('i', { style: `background: var(--lv-${lv})` }), { normal: '여유로워요', busy: '붐벼요', very: '거의 만차예요' }[lv]),
+    selHour >= state.startHour ? el('span', { text: '공연이 시작한 뒤예요.' }) : fee !== null ? el('span', { text: `주차비 약 ${fmt(fee)}원` }) : '');
 }
 function renderHome() {
-  const c = compute();
-  renderPickers(); renderAnswer(c); renderBars(c);
-  $('to-seat').hidden = state.venue !== 'kspo-dome';
-  renderBand(c);
+  renderModeChrome();
+  renderPickers();
+  if (isPark()) { const p = computePark(); renderParkAnswer(p); renderParkBars(p); renderBand(); }
+  else { const c = compute(); renderAnswer(c); if (!noCar()) renderBars(c); renderBand(c); }   // 차 없이 가면 주차장 그래프는 숨긴다
+  renderStations();
   renderToday();
-  if (state.date === today()) Live.start(onLive); 
+  if (state.date === today()) Live.start(onLive);
   renderLive();
+}
+
+/* ── 공원 나들이: 공연 없이 오는 날. 2025년 요일별 기록으로 여유로운 때를 알려 준다 ── */
+const PARK_H0 = 8, PARK_H1 = 21;   // 막대는 8~21시 (공연 모드와 같은 14칸)
+const WKM = '월화수목금토일';       // park_mode.json 의 요일 순서
+const hasPark = () => !!(DATA.park && Array.isArray(DATA.park.ratio) && DATA.park.ratio.length === 7);
+const isPark = () => state.mode === 'park' && hasPark() && Logic.parkAdvice(DATA.park.ratio[Logic.parkDayIndex(state.date)]) !== null;   // 그 요일 기록이 비어 있으면 공연 답으로
+function computePark() {
+  const i = Logic.parkDayIndex(state.date), ratio = DATA.park.ratio[i];
+  let weekMax = 0, maxDay = 0, maxHour = 0;
+  DATA.park.ratio.forEach((row, d) => row.forEach((v, h) => { if (v > weekMax) { weekMax = v; maxDay = d; maxHour = h; } }));
+  const advice = Logic.parkAdvice(ratio), wd = new Date(state.date + 'T00:00:00').getDay();
+  // 오늘을 보고 있고 "몇 시 전"이 이미 지났으면 그 답은 쓰지 않는다
+  const nowH = state.date === today() ? new Date().getHours() : null;
+  const missed = nowH !== null && advice.before !== null && nowH >= advice.before;
+  const pick = advice.before !== null && !missed ? { kind: 'before', hour: advice.before } : advice.after !== null ? { kind: 'after', hour: advice.after } : null;
+  return { i, ratio, weekMax, maxDay, maxHour, advice, pick, missed, holiday: i === 6 && wd !== 0 };   // holiday: 평일 공휴일을 일요일 기록으로 볼 때
+}
+// 방문 목적에 따라 바뀌는 글과 보이는 줄
+function renderModeChrome() {
+  const park = isPark(), nc = noCar();
+  $('modes').hidden = !hasPark();
+  for (const b of document.querySelectorAll('.mode')) b.setAttribute('aria-pressed', String((b.dataset.mode === 'park') === park));
+  $('pick-venue').hidden = park; $('pick-start').hidden = park;
+  $('change-sum').textContent = park ? '차 여부·날짜 바꾸기' : '차 여부·공연장·날짜·시각 바꾸기';
+  for (const id of ['to-day', 'to-plan']) $(id).hidden = park;
+  $('to-exit').hidden = park || nc;   // 출차 안내는 차로 온 사람에게만
+  $('to-day-sub').textContent = nc ? '도착부터 끝날 때까지' : '도착부터 나갈 때까지';
+  $('chart').hidden = !park && nc; $('home-note').hidden = !park;
+  $('to-seat').hidden = park || state.venue !== 'kspo-dome';
+  $('to-guide').hidden = !DATA.guide; $('to-lots').hidden = !DATA.zones || nc;
+  $('lg-busy').textContent = park ? '조금 붐빔' : '붐빔';
+  $('lg-very').textContent = park ? '가장 붐빔' : '거의 만차';
+  $('home-note').textContent = '공연이 있는 날은 저녁에 더 붐벼요.';
+}
+for (const b of document.querySelectorAll('.mode')) b.addEventListener('click', () => { state.mode = b.dataset.mode; update(); });
+
+function renderParkAnswer(p) {
+  const a = p.advice, d = new Date(state.date + 'T00:00:00'), F = DATA.facts || {};
+  const dayName = p.holiday ? '공휴일' : WK[d.getDay()] + '요일';
+  $('t-venue').textContent = '올림픽공원 나들이';
+  $('what').textContent = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} (${WK[d.getDay()]})` + (p.holiday ? ' 공휴일' : '');
+  $('t-icon').innerHTML = ICONS.park;
+  const busy = Logic.rangesText(a.busyRanges);
+  let title, sub, k, v;
+  if (p.pick && p.pick.kind === 'before') {
+    title = `${a.before}시 전이 여유로워요`; k = '이때 전에'; v = pad2(a.before) + ':00';
+    sub = `${dayName}은 ${busy}에 주차장이 가장 붐벼요.` + (a.after !== null ? ` ${a.after}시부터도 여유로워요.` : '');
+  } else if (p.pick) {
+    title = `${a.after}시부터 여유로워요`; k = '이때부터'; v = pad2(a.after) + ':00';
+    sub = `${dayName}은 ${busy}에 주차장이 가장 붐벼요. ` + (p.missed ? `오늘 ${a.before}시 전은 이미 지났어요.` : '아침부터 낮까지는 비슷하게 차 있어요.');
+  } else {
+    title = '언제 와도 비슷해요'; k = '가장 붐빔'; v = '—';
+    sub = `${dayName}은 ${busy}에 주차장이 가장 붐비고, 다른 시간도 크게 다르지 않아요.`;
+  }
+  const ask = unsure() ? suggestion() : null;   // 고민이라고 한 사람: 차·지하철 가운데 하나를 제목으로, 여유로운 때는 그 아래로
+  if (ask === 'car') { sub = title + '. ' + sub.split('. ')[0].replace(/\.?$/, '.'); title = '차로 와도 돼요'; }
+  else if (ask === 'subway') { sub = '이 요일은 주차장이 거의 꽉 차는 때가 많아요.'; title = '지하철이 편해요'; }
+  $('answer-title').textContent = title; $('answer-sub').textContent = sub;
+  $('stub-k').textContent = k; $('stub-v').textContent = v;
+  $('stub-k2').textContent = `붐빔 ${a.busyHours[0]}~${a.busyHours[a.busyHours.length - 1] + 1}시`;
+  $('stub').setAttribute('aria-label', `${k} ${v}, ${$('stub-k2').textContent}`);
+  const fee = $('fee');
+  $('easy').hidden = true;
+  fee.hidden = !F.fee_per_10min || noCar();
+  if (F.fee_per_10min) fee.replaceChildren('주차비 1시간 ', el('b', { text: fmt(Logic.parkingFee({ inMinute: 0, outMinute: 60, feePer10: F.fee_per_10min })) + '원' }));
+  const hint = $('wait-hint');
+  hint.hidden = !DATA.guide; hint.textContent = '공원에서 갈 만한 곳, 매점·화장실 보기';
+  renderMapLinks(noCar() ? 'subway' : 'car');
+  const line = (key, val) => el('span', {}, el('b', { text: key + ' ' }), val);
+  $('basis').replaceChildren(
+    ask ? line('안내 기준', `차로 갈지 고민이라고 골라서 ${ask === 'subway' ? '지하철을' : '차를'} 권했어요. 이날 공연이 있는지는 알 수 없어서, 권하는 시각의 주차칸이 공연 있는 붐비는 날에도 ${Logic.OCC.very}% 아래로 차면 차를 권해요.`) : '',
+    line('판단 기준', '그 요일에 주차장이 가장 붐비는 시각을 기준으로, 그 90% 이상이면 "가장 붐빔", 75% 이하면 "여유"로 봤어요. 9시부터 20시 사이 도착만 따져요.'),
+    line('자료', `2025년 ${WKM[p.i]}요일 ${DATA.park.days[p.i]}일의 시간대별 주차 대수예요. 공연이 있는 날도 들어 있어요. 달마다 집계 수준이 달라 그 달 평균과 견줬어요.`),
+    p.holiday ? line('공휴일', '공휴일만 모은 기록이 없어 일요일 기록으로 봤어요.') : '',
+    line('모르는 것', '주차장에 자리가 남는지(만차 여부)와 이날 공연이 있는지는 알려 드리지 못해요. 공연이 있으면 저녁에 더 붐벼요.'));
+}
+function renderParkBars(p) {
+  const g = $('bars'), a = p.advice; g.replaceChildren();
+  const X0 = 34, X1 = 352, Y0 = 122, Y1 = 14, n = PARK_H1 - PARK_H0 + 1, bw = (X1 - X0) / n;
+  const y = v => Y0 - Math.min(Math.max(v, 0), 1) * (Y0 - Y1);
+  const col = { normal: 'var(--lv-normal)', busy: 'var(--lv-busy)', very: 'var(--lv-very)' };
+  const pick = !p.pick ? null : p.pick.kind === 'before' ? p.pick.hour - 1 : p.pick.hour;   // 권하는 도착 시각의 막대 (없으면 null)
+  for (let h = PARK_H0; h <= PARK_H1; h++) {
+    const v = p.ratio[h] / p.weekMax, x = X0 + (h - PARK_H0) * bw + 2;
+    g.append(sv('rect', { x, y: y(v), width: bw - 4, height: Math.max(2, Y0 - y(v)), rx: 2, fill: col[Logic.parkLevel(a.share[h])] }));
+    if (h % 2 === 0) g.append(sv('text', { x: x + (bw - 4) / 2, y: 140, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }, h + '시'));
+    if (h === pick) g.append(sv('rect', { 'data-mark': 'arrive', 'data-hour': String(h), x: x - 2, y: y(v) - 2, width: bw, height: Y0 - y(v) + 4, rx: 3, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2 }),
+      sv('text', { x: x + (bw - 4) / 2, y: y(v) - 6, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: 'var(--ink)' }, '추천'));
+  }
+  if (selHour !== null) g.insertBefore(sv('rect', { x: X0 + (selHour - PARK_H0) * bw, y: 4, width: bw, height: Y0 - 2, rx: 4, fill: 'var(--ink)', 'fill-opacity': 0.08 }), g.firstChild);
+  const hits = [];
+  for (let h = PARK_H0; h <= PARK_H1; h++) hits.push(el('button', { type: 'button', 'data-hour': String(h), 'aria-pressed': String(h === selHour), 'aria-label': `${h}시에 도착하면`,
+    onclick: () => selectHour(selHour === h ? null : h) }));
+  $('bar-hits').replaceChildren(...hits);
+  const box = $('bar-detail');
+  if (selHour === null) box.hidden = true;
+  else {
+    const lv = Logic.parkLevel(a.share[selHour]);
+    box.hidden = false;
+    box.replaceChildren(el('strong', { text: `${pad2(selHour)}:00에 오면` }),
+      el('span', { class: 'lv' }, el('i', { style: `background: var(--lv-${lv})` }), { normal: '여유로워요', busy: '조금 붐벼요', very: '가장 붐벼요' }[lv]));
+  }
+  g.setAttribute('aria-label', `${WKM[p.i]}요일 8시부터 21시까지 주차장 혼잡. 가장 붐비는 때 ${Logic.rangesText(a.busyRanges)}.`);
 }
 let selHour = null;   // 막대를 눌러 고른 도착 시각 (조건을 바꾸면 지움)
 function update() { selHour = null; save(); renderHome(); }
 $('rain').addEventListener('change', e => { state.rain = e.target.checked; update(); });
+for (const b of document.querySelectorAll('#cars .chip')) b.addEventListener('click', () => { state.car = CAR[b.dataset.car]; update(); });
 
 /* ── 실시간 줄 ── */
 const fmt = n => n.toLocaleString('ko-KR');
 let liveN = null, liveSamples = [];
-function liveBaselineText() {
-  const now = new Date(), kind = Logic.dayType(today());
-  const m = Logic.baseline(DATA.base, now.getMonth() + 1, kind, now.getHours());
-  if (m !== null) return `, 2025년 이맘때 공연 날 이 시각엔 ${fmt(m)}대`;
-  const y = Logic.baseline(DATA.base, 'all', kind, now.getHours());
-  return y !== null ? `, 2025년 공연 날 이 시각엔 ${fmt(y)}대` : '';
+// 지금 주차장이 얼마나 찼는지 한마디로 (안내된 칸 수에 견줘서)
+function liveText() {
+  const p = Logic.occupancyPct(liveN, DATA.occ && DATA.occ.capacity);
+  return p === null ? `지금 주차장 ${fmt(liveN)}대` : p >= 100 ? '지금 주차장이 꽉 찼어요' : `지금 주차장 ${p}% 찼어요`;
 }
 function renderLive() {
   const line = $('live-line');
-  if (liveN === null || state.date !== today()) { line.hidden = true; }
-  else { line.hidden = false; line.innerHTML = ''; line.append('지금 주차장 ', el('b', { text: fmt(liveN) + '대' }), liveBaselineText()); }
+  if (liveN === null || state.date !== today() || (noCar() && !isPark())) line.hidden = true;   // 차 없이 공연 보러 가는 사람에게는 띄우지 않는다
+  else { line.hidden = false; line.textContent = liveText(); }
   const ex = $('exit-live');
   if (liveN === null) { ex.hidden = true; return; }
   const k = Logic.outflow10(liveSamples);
-  ex.hidden = false; ex.innerHTML = '';
-  ex.append('지금 주차장 ', el('b', { text: fmt(liveN) + '대' }), k !== null && k > 0 ? `, 최근 10분 동안 ${fmt(k)}대 줄었어요` : '');
+  ex.hidden = false; ex.textContent = liveText() + (k !== null && k > 0 ? `, 최근 10분 동안 ${fmt(k)}대가 나갔어요` : '');
 }
-// 오늘 예보: 공연 당일 13시 이후, 지금 대수로 남은 4시간 흐름을 보정해 권장 도착을 다시 계산
+// 공연 당일 오후: 답이 오늘 주차장 흐름으로 바뀌었을 때, 평소 공연 날과 얼마나 다른지만 한마디로 알린다 (계산 이야기는 사용법에)
 function renderToday() {
   const box = $('today');
-  if (liveN === null || state.date !== today() || !DATA.show) { box.hidden = true; return; }
-  const now = new Date(), c = compute();
-  const n = Logic.nowcast({ live: liveN, nowHour: now.getHours(), month: now.getMonth() + 1, dayKind: c.kind, base: DATA.base,
-    profile: DATA.show.profile[c.kind], startHour: state.startHour, rain: state.rain, rainFactor: DATA.show.rain_factor });
-  if (!n) { box.hidden = true; return; }
-  const a = n.advice, more = n.deviationPct >= 0;
-  const verdict = a.mode === 'car'
-    ? (a.arriveHour > now.getHours() ? `오늘 흐름이면 ${pad2(a.arriveHour)}:00 전에 들어오면 돼요.` : `오늘 흐름으로는 권장 도착(${pad2(a.arriveHour)}:00)이 이미 지났어요. 지금 오신다면 서두르세요.`)
-    : '오늘 흐름으로는 지하철을 권해요.';
+  const flow = (!isPark() && !noCar() && DATA.show) ? compute().flow : null;
+  if (!flow || Math.abs(flow.deviationPct) < 5) { box.hidden = true; return; }
   box.hidden = false;
-  box.replaceChildren(el('b', { text: '오늘 예보 ' }),
-    `지금 2025년 공연 날 이 시각보다 ${Math.abs(n.deviationPct)}% ${more ? '많아요' : '적어요'}. 이 흐름이면 ${n.targetHour}시 약 ${fmt(n.predicted)}대. ${verdict}`);
+  box.textContent = flow.deviationPct > 0 ? '오늘은 평소 공연 날보다 붐비는 편이에요.' : '오늘은 평소 공연 날보다 한산한 편이에요.';
 }
-function onLive(n, samples) { liveN = n; liveSamples = samples; renderLive(); renderToday(); renderBand(); }
+function onLive(n, samples) {
+  liveN = n; liveSamples = samples;
+  // 지금 대수가 들어오면 답 자체를 오늘 흐름으로 다시 낸다 (답을 두 개 보여 주지 않으려고)
+  if (DATA.show && !$('s-home').hidden && !isPark()) {
+    const c = compute();
+    if (unsure()) { renderModeChrome(); renderStations(); }   // 고민이라고 한 사람은 오늘 흐름에 따라 권하는 교통편(과 그에 딸린 줄)이 바뀔 수 있다
+    renderAnswer(c); if (!noCar()) renderBars(c); renderBand(c);
+  } else renderBand();
+  renderLive(); renderToday();
+}
 
 /* ── 나가기 안내 ── */
 // 첫 화면의 '공연 끝났나요?' 띠: 화면을 열어 둔 채 기다려도 때가 되면 뜨도록 1분마다·돌아올 때마다 다시 본다
-function renderBand(c) { if (DATA.show) $('exit-band').hidden = !exitActive(c || compute()); }
+function renderBand(c) { if (DATA.show) $('exit-band').hidden = isPark() || noCar() || !exitActive(c || compute()); }
 setInterval(() => renderBand(), 60e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderBand(); });
 function exitActive(c) {
   return Logic.exitModeActive({ now: new Date(), showDateISO: state.date, startHour: state.startHour, startMinute: state.startMinute, showMinutes: c.showMinutes });
 }
 function renderExit() {
-  const c = compute(), e = c.exit, sm = DATA.exit.show_minutes[state.venue] || {};
+  const c = compute(), e = c.exit;
   $('exit-what').textContent = `${venue().name} ${pad2(state.startHour)}:00 공연, ${e.endLabel}쯤 끝나요`;
   const box = $('exit-wait'); box.replaceChildren();
   if (e.showRatios) {
-    const D = DATA.exit.exit_decay;
-    const pct = Math.round(e.wait.ratio * 100);
+    const share = Math.round(e.wait.ratio * 100);
     box.append(el('div', { class: 'choice' },
-      el('div', { class: 'opt' }, el('span', { class: 'k', text: '끝나자마자 나가면' }), el('span', { class: 'v big', text: '출차가 가장 몰리는 때' })),
-      el('div', { class: 'opt pick-me' }, el('span', { class: 'k', text: `${e.wait.minutes}분 쉬었다 나가면 (추천)` }), el('span', { class: 'v big', text: `같이 나가는 차가 ${pct}%로` }))));
-    const bars = el('div', { class: 'decay', role: 'img', 'aria-label': `출차 몰림: 가장 몰린 10분을 100이라 하면 ` + D.offsets_min.slice(1, 4).map((m, i) => `${m}분 뒤 ${Math.round(D.ratio[i + 1] * 100)}`).join(', ') });
-    D.offsets_min.slice(0, 4).forEach((m, i) => {
-      const r = D.ratio[i];
-      bars.append(el('span', {}, el('b', { class: 'num', text: Math.round(r * 100) + '%' }),
-        el('i', { style: `height: ${Math.round(r * 60)}px; background: var(--lv-${i === 0 ? 'very' : i === 1 ? 'busy' : 'normal'})${m === e.wait.minutes ? '; outline: 3px solid var(--ink); outline-offset: 2px' : ''}` }),
-        el('span', { class: 'small', text: i === 0 ? '바로' : m + '분 뒤' })));
-    });
-    box.append(bars);
-    $('exit-src').textContent = `끝나는 시각: 「공연정보」의 ${venue().name} 공연 ${sm.n || ''}편 공연 시간 중앙값 ${c.showMinutes}분으로 계산. ` +
-      `출차 몰림: 「올림픽공원 입출차 정보」 2024년 7월, 저녁에 출차가 몰린 ${D.저녁수}일을 모아 가장 몰린 10분 기준으로 본 모양이에요.`;
+      el('div', { class: 'opt' }, el('span', { class: 'k', text: '끝나자마자 나가면' }), el('span', { class: 'v big', text: '나가는 차가 가장 몰려요' })),
+      el('div', { class: 'opt pick-me' }, el('span', { class: 'k', text: `${e.wait.minutes}분 쉬었다 나가면 (추천)` }), el('span', { class: 'v big', text: share <= 50 ? '같이 나가는 차가 절반 아래로' : `같이 나가는 차가 ${share}%로` }))));
   } else {
-    box.append(el('p', { class: 'note', text: '출차 몰림 기록은 20~23시에 끝나는 공연 것이라, 이 공연엔 비율을 보여 드리지 않아요. 아래 지금 주차장 상황을 참고하세요.' }));
-    $('exit-src').textContent = `끝나는 시각: 「공연정보」 공연 시간 중앙값 ${c.showMinutes}분으로 계산.`;
+    box.append(el('p', { class: 'note', text: '아래 지금 주차장 상황을 보고 나가세요.' }));
   }
+  renderBasis(c);
+  renderWaitSpots(c);
   renderLive();
 }
+// 공연이 끝나는 시각에 열려 있는 곳만 골라 보여 준다 (자정을 넘기면 다음 날 기준)
+function renderWaitSpots(c) {
+  const sect = $('wait-sect'), G = DATA.guide;
+  const t = new Date(new Date(state.date + 'T00:00:00').getTime() + (state.startHour * 60 + state.startMinute + c.showMinutes) * 60e3);
+  const when = [t.getMonth() + 1, t.getDate(), t.getHours()];
+  const rows = G ? [...shopRows(G, ...when), ...spotRows(G, ...when)].filter(r => r.on === true).slice(0, 4) : [];   // 연 매점 먼저, 네 줄까지만 (나머지는 둘러보기에서)
+  sect.hidden = rows.length === 0; $('wait-walk').hidden = rows.length > 0;
+  $('wait-h').textContent = `기다리는 동안 갈 수 있는 곳 (${t.getHours()}시 기준)`;
+  $('wait-spots').replaceChildren(...rows.map(rowEl));
+}
+$('wait-sect').querySelector('a.hint').addEventListener('click', () => { guideWhen = 'end'; });
 let timerEnd = null, timerTick = null;
 let audio = null, wake = null;
 $('timer-btn').addEventListener('click', () => {
@@ -859,33 +1264,41 @@ function showViewer() {
     mv.hidden = true; $('progress').hidden = true; $('ph').hidden = false;
     $('ph').replaceChildren(el('img', { src: m.poster, alt: venue().name + ' 객석 3D 미리보기 이미지' }),
       el('button', { type: 'button', class: 'load', text: `3D 불러오기 (${m.size})`, onclick: () => { optIn = true; loadModel(); } }),
-      el('span', { class: 'note2', text: '원본 형상 그대로라 몇 초 걸릴 수 있어요' }));
+      el('span', { class: 'note2', text: '몇 초 걸릴 수 있어요' }));
   } else loadModel();
 }
 mv.addEventListener('load', () => { setShell(false); const k = pendingCam || mv.dataset.cam; pendingCam = null; if (k) applyCam(k); });
 mv.addEventListener('progress', e => { const p = e.detail.totalProgress; $('progress-bar').style.width = Math.round(p * 100) + '%'; if (p >= 1) setTimeout(() => { $('progress').hidden = true; }, 300); });
 mv.addEventListener('error', () => { $('progress').hidden = true; $('ph').hidden = false; $('ph').replaceChildren(el('span', { class: 'note2', text: '3D를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.' })); });
 
+// 권한 도착 시각에 덧붙이는 한마디 (없으면 빈 글)
+function arriveNote(a) {
+  return a.level === 'full' ? '주차장이 만차일 수 있어요.' : a.level === 'tight' ? '자리 찾는 데 시간이 걸려요.'
+    : a.firstVeryBusyHour !== null ? `${a.firstVeryBusyHour}시부터는 주차장이 거의 꽉 차요.` : '';
+}
 function dayStages(c) {
-  const a = c.advice, e = c.exit;
-  const arr = a.mode === 'car' ? a.arriveHour : state.startHour - 1;
-  const leave = e.endHour * 60 + e.endMinute + (e.showRatios ? e.wait.minutes : 0);
+  const a = c.advice, e = c.exit, nc = noCar();
+  const arr = !nc && a.arriveHour !== null ? a.arriveHour : state.startHour - 1;
+  const leave = e.endHour * 60 + e.endMinute + (!nc && e.showRatios ? e.wait.minutes : 0);
   const hm = m => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60);
   return [
     { key: 'outside', name: '도착', time: pad2(arr) + ':00', chip: '도착, 바깥에서 본 ' + venue().name },
     { key: 'show', name: '공연', time: pad2(state.startHour) + ':00', chip: state.venue === 'kspo-dome' ? '공연, ' + DATA.seats.views.find(v => v.id === seatId).label + ' 눈높이' : '공연, ' + venue().name + ' 안' },
     { key: 'end', name: '끝', time: e.endLabel.replace(' (다음 날)', ''), chip: state.venue === 'kspo-dome' ? '끝, 객석 뒤쪽 출구 방향' : '끝 · 옆에서 본 ' + venue().name },
-    { key: 'outside', name: '출차', time: hm(leave), chip: (e.showRatios ? e.wait.minutes + '분 쉬었다 ' : '') + '나가기' },
+    { key: 'outside', name: nc ? '나가기' : '출차', time: hm(leave), chip: nc ? '끝나고 지하철역으로' : (e.showRatios ? e.wait.minutes + '분 쉬었다 ' : '') + '나가기' },
   ];
 }
 function dayCard(c, i) {
-  const a = c.advice, e = c.exit, box = [];
+  const a = c.advice, e = c.exit, box = [], nc = noCar();
   if (i === 0) {
-    box.push(a.mode === 'car'
+    box.push(nc
+      ? el('div', { class: 'card ans' }, el('span', { class: 'k', text: '차 없이 온다면' }), el('span', { class: 'v big', text: `${pad2(state.startHour - 1)}:00쯤 도착` }),
+          el('span', { text: '주차 걱정 없이 지하철로 오면 돼요.' }))
+      : a.arriveHour !== null
       ? el('div', { class: 'card ans' }, el('span', { class: 'k', text: '차로 온다면' }), el('span', { class: 'v big', text: `${pad2(a.arriveHour)}:00까지 도착` }),
-          el('span', { text: a.firstVeryBusyHour !== null ? `${a.firstVeryBusyHour}시부터 주차장이 평소의 2배를 넘어요.` : `그때 주차장은 평소의 ${times(a.indexAtArrive)} 정도예요.` }))
-      : el('div', { class: 'card ans' }, el('span', { class: 'k', text: '이날은' }), el('span', { class: 'v big', text: '지하철을 권해요' }),
-          el('span', { text: a.arriveHour !== null ? `차라면 ${pad2(a.arriveHour)}:00 전에 들어와야 해요.` : '시작 전 내내 주차장이 평소의 2배를 넘어요.' })));
+          el('span', { text: arriveNote(a) || '주차장에 여유가 있는 시각이에요.' }))
+      : el('div', { class: 'card ans' }, el('span', { class: 'k', text: '차로 온다면' }), el('span', { class: 'v big', text: '일찍부터 꽉 차요' }),
+          el('span', { text: '자리 찾는 시간을 넉넉히 잡으세요.' })));
   } else if (i === 1) {
     const s = DATA.seats.views.find(v => v.id === seatId);
     box.push(state.venue === 'kspo-dome'
@@ -894,13 +1307,17 @@ function dayCard(c, i) {
       : el('div', { class: 'card' }, el('span', { class: 'k', text: '공연 시작' }), el('span', { class: 'v big', text: `${pad2(state.startHour)}:00` }),
           el('span', { text: `${venue().name} 3D를 끌어서 둘러보세요.` })));
   } else if (i === 2) {
-    box.push(el('div', { class: 'card' }, el('span', { class: 'k', text: `${e.endLabel}쯤 끝나요 (공연 시간 중앙값 ${c.showMinutes}분)` }),
-      el('span', { class: 'v big', text: e.showRatios ? '끝나자마자 나가면 가장 몰리는 때' : '공연이 끝나요' }),
-      el('span', { text: e.showRatios ? `${e.wait.minutes}분 쉬었다 나가면 같이 나가는 차가 ${Math.round(e.wait.ratio * 100)}%로 줄어요.` : '출차 몰림 기록은 20~23시에 끝나는 공연 것이라 비율은 보여 드리지 않아요.' })));
+    box.push(el('div', { class: 'card' }, el('span', { class: 'k', text: `${e.endLabel}쯤 끝나요` }),
+      el('span', { class: 'v big', text: e.showRatios && !nc ? '끝나자마자 나가면 가장 몰리는 때' : '공연이 끝나요' }),
+      el('span', { text: nc ? '끝나는 시각은 공연마다 조금씩 달라요.'
+        : e.showRatios ? `${e.wait.minutes}분 쉬었다 나가면 훨씬 덜 막혀요.` : '나가기 전에 지금 주차장 상황을 확인해 보세요.' })));
+  } else if (nc) {
+    box.push(el('div', { class: 'card ans' }, el('span', { class: 'k', text: '나갈 때' }), el('span', { class: 'v big', text: '지하철역으로' }),
+      el('a', { href: 'https://map.naver.com/p/search/' + encodeURIComponent(MAPQ.subway[0]), target: '_blank', rel: 'noopener', style: 'font-weight: 600', text: '지하철역 길찾기 →' })));
   } else {
     box.push(el('div', { class: 'card ans' }, el('span', { class: 'k', text: e.showRatios ? `${e.wait.minutes}분만 쉬었다 나가면` : '나갈 때' }),
-      el('span', { class: 'v big', text: e.showRatios ? `같이 나가는 차 ${Math.round(e.wait.ratio * 100)}%` : '지금 주차장 상황 보기' }),
-      el('a', { href: '#exit', style: 'color: var(--field-ink); font-weight: 600', text: '나가기 안내와 20분 타이머 →' })));
+      el('span', { class: 'v big', text: e.showRatios ? '훨씬 덜 막혀요' : '지금 주차장 상황 보기' }),
+      el('a', { href: '#exit', style: 'font-weight: 600', text: '나가기 안내와 20분 타이머 →' })));
   }
   return box;
 }
@@ -924,15 +1341,15 @@ const MAP = { cx: 170, cy: 150, s: 2 };
 const mx = x => MAP.cx - x * MAP.s, my = z => MAP.cy - z * MAP.s;
 function renderSeatMap() {
   const g = $('seat-map'); g.replaceChildren();
-  const ring = (r0, r1) => sv('circle', { cx: MAP.cx, cy: MAP.cy, r: (r0 + r1) / 2 * MAP.s, fill: 'none', stroke: 'var(--line-soft)', 'stroke-width': (r1 - r0) * MAP.s });
+  const ring = (r0, r1) => sv('circle', { cx: MAP.cx, cy: MAP.cy, r: (r0 + r1) / 2 * MAP.s, fill: 'none', stroke: 'var(--line)', 'stroke-width': (r1 - r0) * MAP.s });
   g.append(ring(46.5, 58.5), ring(25, 43),
-    sv('circle', { cx: MAP.cx, cy: MAP.cy, r: 24 * MAP.s, fill: 'var(--paper)', stroke: 'var(--line)', 'stroke-width': 1 }),
-    sv('rect', { x: mx(9), y: my(24), width: 18 * MAP.s, height: 4.5 * MAP.s, rx: 2, fill: 'var(--stroke)' }),
+    sv('circle', { cx: MAP.cx, cy: MAP.cy, r: 24 * MAP.s, fill: 'var(--fill)', stroke: 'var(--line)', 'stroke-width': 1 }),
+    sv('rect', { x: mx(9), y: my(24), width: 18 * MAP.s, height: 4.5 * MAP.s, rx: 2, fill: 'var(--brand-deep)' }),
     sv('text', { x: MAP.cx, y: my(24) - 6, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--ink)' }, '무대 (가정)'),
     sv('text', { x: MAP.cx + 52.5 * MAP.s * 0.6, y: MAP.cy + 52.5 * MAP.s * 0.8 + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--muted)' }, '2층'),
     sv('text', { x: MAP.cx + 34 * MAP.s * 0.6, y: MAP.cy + 34 * MAP.s * 0.8 + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--muted)' }, '1층'),
-    sv('line', { id: 'sight', stroke: 'var(--stroke)', 'stroke-width': 2, 'stroke-dasharray': '4 4' }));
-  for (const s of DATA.seats.views) g.append(sv('circle', { id: 'dot-' + s.id, cx: mx(s.eye_m[0]), cy: my(s.eye_m[2]), r: 5, fill: 'var(--surface)', stroke: 'var(--stroke)', 'stroke-width': 2 }));
+    sv('line', { id: 'sight', stroke: 'var(--brand-deep)', 'stroke-width': 2, 'stroke-dasharray': '4 4' }));
+  for (const s of DATA.seats.views) g.append(sv('circle', { id: 'dot-' + s.id, cx: mx(s.eye_m[0]), cy: my(s.eye_m[2]), r: 5, fill: 'var(--surface)', stroke: 'var(--brand-deep)', 'stroke-width': 2 }));
 }
 function renderSeats() {
   if (!$('seat-map').childElementCount) renderSeatMap();
@@ -941,7 +1358,7 @@ function renderSeats() {
   const by = t => DATA.seats.views.filter(s => s.tier === t).map(btn);
   $('t-floor').replaceChildren(...by('플로어')); $('t-1').replaceChildren(...by('1층')); $('t-2').replaceChildren(...by('2층'));
   const s = DATA.seats.views.find(x => x.id === seatId);
-  for (const v of DATA.seats.views) { const d = $('dot-' + v.id), on = v.id === seatId; d.setAttribute('r', on ? 9 : 5); d.setAttribute('fill', on ? 'var(--field)' : 'var(--surface)'); }
+  for (const v of DATA.seats.views) { const d = $('dot-' + v.id), on = v.id === seatId; d.setAttribute('r', on ? 9 : 5); d.setAttribute('fill', on ? 'var(--brand)' : 'var(--surface)'); }
   const l = $('sight'); l.setAttribute('x1', mx(s.eye_m[0])); l.setAttribute('y1', my(s.eye_m[2])); l.setAttribute('x2', MAP.cx); l.setAttribute('y2', my(22));
   $('seat-now').replaceChildren(el('strong', { text: s.label }), `, 무대 쪽 끝까지 약 ${s.to_stage_m}m` + (s.height_m > 0 ? `, 플로어보다 ${s.height_m}m 높아요` : ', 플로어와 같은 높이예요'));
 }
@@ -951,23 +1368,24 @@ const PUBLIC_URL = 'https://tak7257-dot.github.io/Kspo-report/';
 function renderPlan() {
   const c = compute(), a = c.advice, e = c.exit, d = new Date(state.date + 'T00:00:00');
   $('plan-what').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${WK[d.getDay()]}) ${venue().name} ${pad2(state.startHour)}:00`;
-  const arr = a.mode === 'car' ? a.arriveHour : state.startHour - 1;
+  const nc = noCar(), drive = !nc && a.arriveHour !== null;
+  const arr = drive ? a.arriveHour : state.startHour - 1;
   const EV = {};
   const add = (h, ev) => { (EV[h] = EV[h] || []).push(ev); };
-  add(arr, a.mode === 'car' ? { t: pad2(arr) + ':00', b: '도착하고 주차', s: a.firstVeryBusyHour !== null ? `${a.firstVeryBusyHour}시부터 주차장이 매우 붐벼요.` : `그때 주차장은 평소의 ${times(a.indexAtArrive)} 정도예요.`, key: true }
-    : { t: pad2(arr) + ':00', b: '지하철로 도착', s: '이날은 주차장이 일찍부터 매우 붐벼요.', key: true });
+  add(arr, drive ? { t: pad2(arr) + ':00', b: '도착하고 주차', s: arriveNote(a), key: true }
+    : { t: pad2(arr) + ':00', b: nc ? '지하철로 도착' : '도착', s: nc ? '' : '주차장이 꽉 차 있을 수 있어요. 여유 있게 오세요.', key: true });
   add(state.startHour, { t: pad2(state.startHour) + ':00', b: '공연 시작' + (state.venue === 'kspo-dome' ? ', ' + DATA.seats.views.find(v => v.id === seatId).label : ''), s: '' });
-  add(e.endHour + (e.nextDay ? 24 : 0), { t: e.endLabel, b: `공연 끝 (약 ${c.showMinutes}분)`, s: e.showRatios ? '끝나자마자 나가면 출차가 가장 몰려요.' : '' });
-  if (a.mode === 'car' && e.showRatios) {
+  add(e.endHour + (e.nextDay ? 24 : 0), { t: e.endLabel, b: '공연 끝', s: e.showRatios && !nc ? '끝나자마자 나가면 출차가 가장 몰려요.' : '' });
+  if (!nc && e.showRatios) {
     const m = e.endHour * 60 + e.endMinute + e.wait.minutes;
-    add(Math.floor(m / 60) + (e.nextDay ? 24 : 0), { t: pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60), b: '출차', s: `${e.wait.minutes}분 쉬고 나가면 같이 나가는 차가 ${Math.round(e.wait.ratio * 100)}%로 줄어요.`, key: true });
+    add(Math.floor(m / 60) + (e.nextDay ? 24 : 0), { t: pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60), b: '출차', s: `${e.wait.minutes}분 쉬고 나가면 훨씬 덜 막혀요.`, key: true });
   }
   const hours = Object.keys(EV).map(Number);
   const rows = [];
   for (let h = Math.min(...hours); h <= Math.max(...hours); h++) {
-    const v = c.idx[h % 24], lv = Logic.levelOf(v);
+    const v = c.busy[h % 24], lv = Logic.levelOf(v, Logic.OCC);
     rows.push(el('li', {}, el('span', { class: 'h num', text: pad2(h % 24) + ':00' }),
-      el('span', { class: 'strip', role: 'img', 'aria-label': `${h % 24}시 주차장 ${lv === 'very' ? '매우 붐빔' : lv === 'busy' ? '붐빔' : '보통'}`, style: `background: var(--lv-${lv})` }),
+      el('span', { class: 'strip', role: 'img', 'aria-label': `${h % 24}시 주차칸 ${lv === 'very' ? '거의 만차' : lv === 'busy' ? '붐빔' : '여유'}`, style: `background: var(--lv-${lv})` }),
       el('span', { class: 'evs' }, ...(EV[h] || []).map(ev => el('span', { class: 'ev' + (ev.key ? ' key' : '') }, el('span', { class: 'num', text: ev.t }), el('b', { text: ev.b }), ev.s ? el('span', { text: ev.s }) : '')))));
   }
   $('sched').replaceChildren(...rows);
@@ -975,21 +1393,176 @@ function renderPlan() {
 }
 $('ics-btn').addEventListener('click', () => {
   const c = compute();
-  const ics = Logic.buildIcs({ dateISO: state.date, venueName: venue().name, arriveHour: c.advice.arriveHour, startHour: state.startHour, startMinute: state.startMinute, showMinutes: c.showMinutes, mode: c.advice.mode, showRatios: c.exit.showRatios });
+  const ics = Logic.buildIcs({ dateISO: state.date, venueName: venue().name, arriveHour: c.advice.arriveHour, startHour: state.startHour, startMinute: state.startMinute, showMinutes: c.showMinutes, mode: c.advice.mode, showRatios: c.exit.showRatios, noCar: noCar(), drive: !noCar() });
   const a = $('ics-link');
   if (a.href.startsWith('blob:')) URL.revokeObjectURL(a.href);
   a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  a.download = `덜붐빌때_${state.date}.ics`;
+  a.download = `올리로움_${state.date}.ics`;
   $('ics-note').hidden = false;
   try { a.click(); } catch (e) { }
 });
 $('share-btn').addEventListener('click', () => {
   const c = compute();
-  const t = Logic.shareText({ dateISO: state.date, venueName: venue().name, startHour: state.startHour, startMinute: state.startMinute, advice: c.advice, exit: c.exit, url: PUBLIC_URL });
+  const t = Logic.shareText({ dateISO: state.date, venueName: venue().name, startHour: state.startHour, startMinute: state.startMinute, advice: c.advice, exit: c.exit, noCar: noCar(), drive: !noCar(), url: PUBLIC_URL });
   const box = $('share-text'); box.textContent = t; box.hidden = false;
   if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { box.textContent = t + '  (복사했어요)'; }, () => {});
 });
 
+/* ── 공원 둘러보기: 「자주 묻는 질문정보」에서 뽑은 값(park_guide.json)만 보여 준다. 못 뽑은 값의 줄은 숨긴다 ── */
+let guideWhen = 'now';   // 기준 시각: 'now' 지금 / 'arrive' 도착할 때 / 'end' 공연 끝난 뒤
+const hourText = h => h === 24 ? '밤 12시' : h + '시';
+const LINE = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const GICON = {   // 둘러보기 줄 앞의 그림
+  tree: ICONS.park, subway: ICONS.subway,
+  water: `<svg ${LINE}><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>`,
+  pin: `<svg ${LINE}><path d="M12 21s-6-5.6-6-10.500a6 6 0 1 1 12 0C18 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2"/></svg>`,
+  flower: `<svg ${LINE}><circle cx="12" cy="8" r="3.200"/><path d="M12 11.200V21"/><path d="M12 17c-2.400 0-4-1.200-4.400-3.200M12 17c2.400 0 4-1.200 4.400-3.200"/></svg>`,
+  bag: `<svg ${LINE}><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg>`,
+  wc: `<svg ${LINE}><circle cx="8" cy="5" r="1.600"/><path d="M8 9v6M6 21l2-6 2 6"/><circle cx="16" cy="5" r="1.600"/><path d="M16 9v12"/></svg>`,
+  drop: `<svg ${LINE}><path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/></svg>`,
+  aid: `<svg ${LINE}><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg>`,
+};
+const MAP_GO = `<svg width="16" height="16" ${LINE}><path d="M7 17L17 7M9 7h8v8"/></svg>`;
+const withSvg = (cls, svg) => { const x = el('span', { class: cls, 'aria-hidden': 'true' }); x.innerHTML = svg; return x; };
+// 한 줄: [그림] 이름·설명 [꼬리표 또는 버튼]. map 이 있으면 줄 전체가 그곳의 지도 링크, more 가 있으면 접힌 목록이 붙는다
+function rowEl(r) {
+  const nm = el(r.more ? 'div' : 'span', { class: 'nm' }, r.name, r.note ? el('span', { class: 'nt', text: r.note }) : '',
+    r.more ? el('details', { class: 'more' }, el('summary', { text: r.more.label }), el('p', { text: r.more.text })) : '');
+  const side = r.href ? el('a', { class: 'tel', href: r.href, ...(r.href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener' }), text: r.tag })
+    : r.tag ? el('span', { class: 'tag' + (r.on ? ' on' : ''), text: r.tag }) : '';
+  const icon = r.icon && GICON[r.icon] ? withSvg('r-icon', GICON[r.icon]) : '';
+  if (r.map) return el('li', {}, el('a', { class: 'rowlink', href: 'https://map.naver.com/p/search/' + encodeURIComponent(r.map), target: '_blank', rel: 'noopener',
+    'aria-label': `${r.name}${r.tag ? ', ' + r.tag : ''}, 지도에서 보기` }, icon, nm, side, withSvg('go', MAP_GO)));
+  return el('li', {}, icon, nm, side);
+}
+// 만개 시기 글("5월 말~6월 초, 9월 말~10월 초") 안에 그 날짜가 드는가. 말은 21일부터, 초는 10일까지로 본다
+function rosePeak(peak, month, day) {
+  for (const m of String(peak || '').matchAll(/(\d+)월 말~(\d+)월 초/g)) if ((month === +m[1] && day >= 21) || (month === +m[2] && day <= 10)) return true;
+  return false;
+}
+const same = (a, b) => a.replace(/\s/g, '') === b.replace(/\s/g, '');   // '평화의 광장' = '평화의광장'
+// 그 날짜·시각에 갈 만한 곳. on: 열림(true) / 닫힘(false). 장소와 그 특징은 「자주 묻는 질문정보」 원문에 나오는 것만 쓴다
+function spotRows(G, month, day, hour) {
+  const st = Logic.spotStatus(G, month, day, hour), rows = [], until = h => hourText(h) + '까지';
+  const w = G.walk, inside = st.walk ? st.walk.open && !st.walk.lateOnly : true;   // 공원 안쪽까지 들어갈 수 있는 시간인가
+  const stages = (G.stages && G.stages.where) || [], scenic = G.scenic || [];
+  const inTag = st.walk && inside ? until(w.close) : '';
+  const rose = () => {
+    if (!st.rose || st.rose.open === null) return;
+    const r = G.rose;
+    rows.push({ icon: 'flower', name: '장미광장', on: st.rose.open, tag: st.rose.open ? until(st.rose.until) : '닫힘', map: '올림픽공원 장미광장',
+      note: !st.rose.season ? `장미는 ${r.bloom_from}~${r.bloom_to}월에 피어요` : rosePeak(r.peak, month, day) ? '장미가 가장 많이 피는 때예요' : '장미가 피는 철이에요' });
+  };
+  if (st.walk && !st.walk.open) {   // 공원이 닫힌 시각에는 언제 여는지 이 한 줄은 남긴다
+    rows.push({ icon: 'tree', name: '공원 산책', note: `걸어서는 ${hourText(w.open)}부터 들어갈 수 있어요`, tag: '닫힘', on: false, keep: true });
+  } else {
+    if (st.rose && st.rose.season) rose();   // 장미 철에는 맨 위에
+    if (inside) {
+      if (G.trail) rows.push({ icon: 'tree', name: '몽촌토성 산책로', note: '자전거·인라인 없는 길', tag: inTag, on: true, map: '몽촌토성 산책로' });
+      for (const s of stages) {
+        const m = /^(.+) 수변무대$/.exec(s);
+        if (m) rows.push({ icon: 'water', name: m[1], note: (scenic.some(x => same(x, m[1])) ? '풍경이 좋은 곳 · ' : '') + '무료 공연이 열리는 수변무대', tag: inTag, on: true, map: '올림픽공원 ' + m[1] });
+      }
+    }
+    if (st.walk) for (const name of w.late || []) {   // 늦게까지 여는 광장
+      const notes = [];
+      if (G.inline && same(G.inline.where, name)) notes.push('인라인 가져와 타는 곳');
+      if (stages.some(x => same(x, name))) notes.push('무료 공연이 열리는 광장');
+      if (!notes.length && scenic.some(x => same(x, name))) notes.push('풍경이 좋은 곳');
+      rows.push({ icon: 'pin', name, note: notes.join(' · '), tag: until(w.late_close || w.close), on: true, map: '올림픽공원 ' + name });
+    }
+    if (st.walk && !rows.some(r => r.icon !== 'flower')) rows.push({ icon: 'tree', name: '공원 산책', tag: until(st.walk.until), on: true });   // 장소 자료가 없을 때
+    if (st.fountain) {
+      const f = G.fountain;
+      rows.push({ icon: 'water', name: '분수', note: `${f.month_from}~${f.month_to}월, ${f.open}~${f.close}시에 나와요`, on: st.fountain.open,
+        tag: st.fountain.open ? until(st.fountain.until) : st.fountain.season ? '쉬는 시간' : '쉬는 철' });
+    }
+    if (st.lawn) {
+      const l = G.lawn, on = st.lawn.season && inside;
+      for (const place of l.places) rows.push({ icon: 'tree', name: place + ' 잔디밭', note: `${l.to[0]}월 ${l.to[1]}일까지 열어요`, on, tag: on ? inTag : st.lawn.season ? '닫힘' : '쉬는 철', map: '올림픽공원 ' + place });
+    }
+    if (st.rose && !st.rose.season) rose();   // 철이 아니면 맨 아래에
+    if (st.walk && st.walk.lateOnly) rows.push({ icon: 'tree', name: '공원 안쪽', note: `${hourText(w.open)}부터 다시 들어갈 수 있어요`, tag: '닫힘', on: false, keep: true });
+  }
+  return rows;
+}
+// 그 시각에 연 매점
+function shopRows(G, month, day, hour) {
+  const st = Logic.spotStatus(G, month, day, hour), rows = [], until = h => hourText(h) + '까지', S = G.shop || {};
+  if (st.shopMain) rows.push({ icon: 'bag', name: '매점 본점', note: S.main_where || '', on: st.shopMain.open, tag: st.shopMain.open ? until(st.shopMain.until) : '닫힘',
+    ...(S.main_where ? { map: '올림픽공원 ' + S.main_where.replace(/\s*앞$/, '') } : {}) });
+  if (st.shopOutdoor) rows.push({ icon: 'bag', name: '옥외 매점', note: '행사와 주말에 따라 달라져요', on: st.shopOutdoor.open, tag: st.shopOutdoor.open ? until(st.shopOutdoor.until) : '닫힘' });
+  return rows;
+}
+// 역마다 한 줄: 호선, 출구, 가까운 문
+function subwayRows(G) {
+  const by = new Map();
+  for (const x of G.subway || []) by.set(x.station, { station: x.station, lines: x.lines.slice(), exit: x.exit, gates: [] });
+  for (const x of G.gates || []) {
+    const r = by.get(x.station) || { station: x.station, lines: [], exit: x.exit, gates: [] };
+    if (!r.lines.includes(x.line)) r.lines.push(x.line);
+    if (r.exit === null || r.exit === undefined) r.exit = x.exit;
+    r.gates.push(x.gate); by.set(x.station, r);
+  }
+  return [...by.values()].map(r => ({ icon: 'subway', name: r.station + (r.exit ? ` ${r.exit}번 출구` : ''), note: r.lines.join('·') + (r.gates.length ? `, 가까운 곳: ${r.gates.join(', ')}` : ''),
+    href: 'https://map.naver.com/p/search/' + encodeURIComponent(r.station), tag: '길찾기' }));
+}
+function guideOptions() {   // 공연 모드에서는 도착할 때·끝난 뒤 기준으로도 볼 수 있다
+  const opts = [{ id: 'now', label: '지금', t: new Date() }];
+  if (!isPark() && DATA.show) {
+    const c = compute(), day0 = new Date(state.date + 'T00:00:00').getTime();
+    const arr = !noCar() && c.advice.arriveHour !== null ? c.advice.arriveHour : state.startHour - 1;   // 일정표와 같은 기준
+    opts.push({ id: 'arrive', label: `도착 ${pad2(arr)}:00`, lead: state.startHour - arr, t: new Date(day0 + arr * 3600e3) },
+      { id: 'end', label: `끝난 뒤 ${c.exit.endLabel.replace(' (다음 날)', '')}`, t: new Date(day0 + (state.startHour * 60 + state.startMinute + c.showMinutes) * 60e3) });
+  }
+  return opts;
+}
+function renderGuide() {
+  const missing = !DATA.guide;
+  $('guide-foot').hidden = missing;
+  const G = DATA.guide || {}, opts = guideOptions();
+  const cur = opts.find(o => o.id === guideWhen) || opts[0], t = cur.t;
+  $('guide-when').hidden = opts.length < 2;
+  $('guide-when').replaceChildren(...opts.map(o => el('button', { type: 'button', class: 'chip', 'data-when': o.id, 'aria-pressed': String(o.id === cur.id), text: o.label,
+    onclick: () => { guideWhen = o.id; renderGuide(); } })));
+  $('guide-what').textContent = missing ? '공원 안내를 읽지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.' : `${t.getMonth() + 1}월 ${t.getDate()}일 (${WK[t.getDay()]}) ${t.getHours()}시 기준`;
+  if (missing) $('guide-when').hidden = true;
+  // 도착할 때 기준으로 볼 때: 공연까지 남는 시간과, 차로 왔으면 공연장까지 걷는 시간
+  const F = DATA.facts || {}, note = $('guide-note');
+  note.hidden = missing || cur.id !== 'arrive' || !cur.lead;
+  if (!note.hidden) note.textContent = `공연까지 ${cur.lead}시간 남아요.` + (!noCar() && F.walk_minutes ? ` 주차장에서 공연장까지는 걸어서 ${F.walk_minutes}분쯤 걸려요.` : '');
+  const fill = (id, rows) => { $(id).replaceChildren(...rows.map(rowEl)); $(id + '-sect').hidden = rows.length === 0; };
+  const when = [t.getMonth() + 1, t.getDate(), t.getHours()];
+  $('g-now-h').textContent = { now: '지금 갈 만한 곳', arrive: '도착해서 갈 만한 곳', end: '공연 끝나고 갈 만한 곳' }[cur.id];
+  fill('g-now', spotRows(G, ...when).filter(r => r.on !== false || r.keep));   // 그 시각에 갈 수 있는 곳만
+  const fac = shopRows(G, ...when).filter(r => r.on);
+  // 화장실: 자료에는 구역 이름 넷과 개수만 있다. 한 곳 한 곳의 위치는 지도 검색으로 잇는다
+  if (G.toilets) fac.push({ icon: 'wc', name: `화장실 ${G.toilets.count}곳`, note: G.toilets.where.join('·') + ' 주변', map: '올림픽공원 화장실' });
+  if (G.water) fac.push({ icon: 'drop', name: `음수대 ${G.water.count}곳`, ...(G.water.where && G.water.where.length ? { more: { label: '위치 보기', text: G.water.where.join(' · ') } } : {}) });
+  if (G.firstaid) fac.push({ icon: 'aid', name: G.firstaid.join('·'), note: '공원 편의점에서 팔아요' });
+  fill('g-fac', fac);
+  fill('g-lost', (G.lost || []).map(x => ({ name: x.where, href: 'tel:' + x.tel.replace(/~.*$/, ''), tag: x.tel })));
+  const rules = [];
+  if (G.pets) rules.push(`반려견과 걸을 때 챙길 것: ${G.pets.need.join(', ')}.`);
+  if (G.rose && G.rose.pets === false) rules.push('장미광장에는 반려동물이 들어갈 수 없어요.');
+  if (G.no_smoking) rules.push('올림픽공원은 금연공원이에요.');
+  if (G.no_drone) rules.push('개인 드론은 날릴 수 없어요.');
+  $('g-rules').replaceChildren(...rules.map(x => el('li', { text: x }))); $('g-rules-sect').hidden = rules.length === 0;
+}
+
+/* ── 먼저 차는 주차장: 「주차장 혼잡도 정보」의 만차 기록 ── */
+function renderLots() {
+  const Z = DATA.zones;
+  $('lots-what').textContent = '';
+  if (!Z) { $('lots-what').textContent = '주차장 기록을 읽지 못했어요'; $('lots-hot').replaceChildren(); $('lots-list').replaceChildren(); $('lots-note').textContent = ''; return; }
+  const L = Logic.lotsSummary(Z);
+  $('lots-hot').replaceChildren(L.hotRanges.length ? el('div', { class: 'card ans' }, el('span', { class: 'k', text: '주차장이 가장 먼저 차는 시각' }), el('span', { class: 'v big num', text: Logic.rangesText(L.hotRanges) }),
+    el('span', { text: '붐비는 날에는 이 시간대 전에 오세요.' })) : '');
+  $('lots-list').replaceChildren(...L.zones.map(z => el('div', { class: 'lot' }, el('span', { class: 'z', text: z.zone }),
+    el('span', { class: 'track', role: 'img', 'aria-label': `${z.zone}` }, el('i', { style: `width: ${Math.round(z.full_days / L.maxDays * 100)}%` })),
+    el('span', { class: 'n num' }))));
+  $('lots-note').textContent = '막대가 길수록 먼저 차는 주차장이에요.';
+}
 function renderFacts(F) {   // 사용법 안 '주차장 기본 정보' — FAQ에서 찾은 값만 보여 준다
   const li = [];
   if (F.capacity) li.push(`주차장은 약 ${fmt(F.capacity)}대 규모예요.` + (F.booths && F.booths.length ? ` 주차 매표소: ${F.booths.join(', ')}.` : ''));
@@ -1005,14 +1578,66 @@ function renderFacts(F) {   // 사용법 안 '주차장 기본 정보' — FAQ�
 function openHelp() { const d = $('help'); if (d.open) return; d.showModal ? d.showModal() : d.setAttribute('open', ''); }
 for (const b of document.querySelectorAll('.help-btn')) b.addEventListener('click', openHelp);
 $('help-x').onclick = () => $('help').close();
+$('to-how').addEventListener('click', e => { e.preventDefault(); openHelp(); $('how').open = true; $('how').scrollIntoView({ block: 'start' }); });
 $('help').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 /* ── 화면 전환 ── */
-const SCREENS = ['home', 'exit', 'day', 'plan'];
+const SCREENS = ['home', 'exit', 'day', 'plan', 'guide', 'lots', 'start', 'car', 'setup'];
+
+/* ── 켤 때마다 넘기는 세 장: 방문 목적 → 차를 가져가는지 → 공연 정보(또는 가는 날) → 첫 화면 ──
+   주소에 화면 이름이 없으면 #start 로 보낸다. #home 같은 주소로 바로 온 사람(홈 화면에 둔 앱 포함)은 그 화면부터 본다.
+   다시 온 사람은 방문 목적 화면의 '지난번에 고른 대로 바로 보기'로 한 번에 답을 본다.
+   앞의 두 장은 누르면 바로 다음 장으로 넘어간다. 차를 가져가는지는 답이 갈리는 질문이라 한 장을 따로 쓴다. */
+const FLOW = ['start', 'car', 'setup'];   // 넘기는 순서 (앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다)
+let lastScreen = null;
+const PICKS = ['pick-venue', 'pick-date', 'pick-start'];   // 차 칸(pick-car)은 '바꾸기' 안에만 둔다
+function placePicks(inSetup) {   // 고르는 칸을 정보 고르기 화면으로 옮겼다가, 첫 화면으로 돌아오면 '바꾸기' 안으로 되돌린다
+  const to = $(inSetup ? 'setup-picks' : 'change');
+  for (const id of PICKS) if ($(id).parentNode !== to) to.append($(id));
+}
+function renderStart() {
+  $('goal-show').querySelector('.t-icon').innerHTML = ICONS.show;
+  $('goal-park').querySelector('.t-icon').innerHTML = ICONS.park;
+  $('goal-park').hidden = !hasPark();
+  $('start-skip').hidden = !picked;
+}
+function goStart() {   // 뒤로 가기로 빈 주소에 돌아오지 않게 기록을 바꿔 쓴다. 막힌 곳에서는 주소만 바꾼다 (hashchange 가 그린다)
+  try { history.replaceState(history.state, '', location.href.split('#')[0] + '#start'); route(); }
+  catch (e) { location.hash = '#start'; }
+}
+for (const b of document.querySelectorAll('#s-start .goal')) b.addEventListener('click', () => { state.mode = b.dataset.mode; selHour = null; save(); location.hash = '#car'; });
+// 둘째 장: 차를 가져가는지. 방문 목적에 따라 무엇을 알려 주는지 설명이 달라진다. 지난번에 고른 것은 테두리로 표시한다
+function renderCar() {
+  $('car-yes').querySelector('.t-icon').innerHTML = ICONS.car;
+  $('car-no').querySelector('.t-icon').innerHTML = ICONS.subway;
+  $('car-unsure').querySelector('.t-icon').innerHTML = ICONS.ask;
+  for (const b of document.querySelectorAll('#s-car .goal')) b.setAttribute('aria-pressed', String(state.car === CAR[b.dataset.car]));
+}
+for (const b of document.querySelectorAll('#s-car .goal')) b.addEventListener('click', () => { state.car = CAR[b.dataset.car]; selHour = null; save(); location.hash = '#setup'; });
+function renderSetup() {
+  const park = isPark();
+  $('setup-title').textContent = park ? '가는 날을 골라 주세요' : '어떤 공연이에요?';
+  $('setup-sub').textContent = park ? '그 요일의 여유로운 시간을 알려 드려요' : '티켓에 적힌 대로 골라 주세요';
+  renderModeChrome(); renderPickers();
+}
+$('setup-done').addEventListener('click', () => {
+  if (state.car === null) { location.hash = '#car'; return; }   // 차를 가져가는지에 따라 답이 달라서, 고른 뒤에 넘어간다 (이 장으로 바로 들어온 경우)
+  save(); $('change').open = false; location.hash = '#home';
+});
+$('help-restart').addEventListener('click', () => { $('help').close(); showSplash(); setTimeout(hideSplash, SPLASH_MS); });   // 이름부터 다시: 링크가 #start 로 보내는 동안 시작 화면이 덮는다
 function route() {
   const h = location.hash.slice(1);
   const name = h === 'seat' ? 'day' : SCREENS.includes(h) ? h : 'home';   // #seat 은 하루 미리 보기의 '공연' 단계
   for (const s of SCREENS) $('s-' + s).hidden = s !== name;
+  // 넘기는 세 장 사이를 오갈 때만 옆에서 밀려 들어오게 한다 (처음 뜰 때와 다른 화면에서 올 때는 그냥 보인다)
+  const from = FLOW.indexOf(lastScreen), to = FLOW.indexOf(name);
+  for (const s of FLOW) $('s-' + s).classList.remove('fwd', 'back');
+  if (from >= 0 && to >= 0 && from !== to) $('s-' + name).classList.add(to > from ? 'fwd' : 'back');
+  lastScreen = name;
+  placePicks(name === 'setup');
+  if (name === 'start') renderStart();
+  if (name === 'car') renderCar();
+  if (name === 'setup') renderSetup();
   if (name === 'home') renderHome();
   if (name === 'exit') { renderExit(); Live.start(onLive); }
   if (name === 'day') {
@@ -1021,6 +1646,8 @@ function route() {
     showViewer(); renderDay();
   }
   if (name === 'plan') renderPlan();
+  if (name === 'guide') renderGuide();
+  if (name === 'lots') renderLots();
   scrollTo(0, 0);
 }
 
@@ -1043,15 +1670,46 @@ try {
 } catch (e) { }
 
 const load = f => fetch('data/' + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
-Promise.all([load('show_profile.json'), load('exit_profile.json'), load('live_baseline.json'), load('seat_views.json'), load('park_facts.json').catch(() => ({})), load('nowcast_check.json').catch(() => ({}))])
-  .then(([show, exit, base, seats, facts, check]) => {
-    Object.assign(DATA, { show, exit, base, seats, facts });
+const opt = f => load(f).catch(() => null);   // 없어도 되는 파일: 못 읽으면 그 기능만 숨긴다
+// 시작 화면: 데이터를 다 읽어도 이름이 보일 시간은 준다 (움직임을 줄인 기기에서는 짧게)
+const SPLASH_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 1300, SPLASH_WAIT = 2000, bootAt = performance.now();
+// 다른 페이지 안에 담겨 열리면(미리보기 창 등) 가려진 채 먼저 읽혀서 이름이 보이기도 전에 시간이 지나갈 수 있다.
+// 그때는 실제로 보이기 시작한 때부터 센다. 보이는지 알 수 없는 브라우저이거나 SPLASH_WAIT 안에 보이지 않으면 읽기 시작한 때부터 센다.
+function splashSeen() {
+  let framed = true;
+  try { framed = self !== top; } catch (e) { }
+  if (!framed || !('IntersectionObserver' in window) || !('isVisible' in IntersectionObserverEntry.prototype)) return Promise.resolve(bootAt);
+  return new Promise(done => {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isVisible)) finish(performance.now()); }, { trackVisibility: true, delay: 100 });
+    const timer = setTimeout(() => finish(bootAt), SPLASH_WAIT);
+    function finish(t) { clearTimeout(timer); io.disconnect(); done(t); }
+    io.observe($('splash'));
+  });
+}
+const seenAt = splashSeen();
+const splashDone = () => seenAt.then(t => new Promise(r => setTimeout(r, Math.max(0, SPLASH_MS - (performance.now() - t)))));
+function showSplash() { const sp = $('splash'); sp.hidden = false; sp.classList.remove('out'); }
+function hideSplash() { const sp = $('splash'); sp.classList.add('out'); setTimeout(() => { if (sp.classList.contains('out')) sp.hidden = true; }, 400); }
+Promise.all([load('show_profile.json'), load('occupancy.json'), load('exit_profile.json'), load('live_baseline.json'), load('seat_views.json'), load('park_facts.json').catch(() => ({})), load('nowcast_check.json').catch(() => ({})),
+  opt('park_mode.json'), opt('parking_zones.json'), opt('park_guide.json')])
+  .then(([show, occ, exit, base, seats, facts, check, park, zones, guide]) => {
+    Object.assign(DATA, { show, occ, exit, base, seats, facts, park, zones, guide });
+    $('help-occ').textContent = `주차칸이 얼마나 차는지(사용률)로 정해요. 주차장 안 차량 수를 안내된 주차칸 ${fmt(occ.capacity)}칸으로 나눈 값이에요.`;
+    if (hasPark()) { $('help-park').hidden = false; $('help-park-days').textContent = `2025년 요일별 기록(요일마다 ${Math.min(...park.days)}~${Math.max(...park.days)}일)의 평균이에요. 공연이 있는 날도 들어 있어요.`; }
     const bt = (check.weekend || []).find(r => r.now === 15 && r.target === 18);
-    if (bt) $('help-nowcast').textContent += ` 2025년 주말 공연 날 ${bt.days}일로 되짚어 보니, 15시에 18시를 예보할 때 오차가 ${Math.round(bt.err_past * 100)}%에서 ${Math.round(bt.err_corrected * 100)}%로 줄었어요.`;
+    if (bt) $('help-nowcast').textContent += ` 2025년 주말 공연 날 ${bt.days}일로 되짚어 보니, 15시에 18시 주차 대수를 예상할 때 오차가 ${Math.round(bt.err_past * 100)}%에서 ${Math.round(bt.err_corrected * 100)}%로 줄었어요.`;
     renderFacts(facts);
-    $('help-days').textContent = `2025년 공연 날 ${show.공연일수}일 기록의 평균으로 본 예상이라 실제와 다를 수 있어요.`;
+    $('help-days').textContent = `2025년 공연 날 ${show.공연일수}일 기록 가운데 붐비는 날(넷 중 셋은 이보다 덜 찬 날) 기준으로 본 예상이라 실제와 다를 수 있어요.`;
     $('change').open = firstVisit;   // 처음 온 사람은 고르기부터, 다시 온 사람은 답부터
-    route(); addEventListener('hashchange', route);
+    return splashDone();
   })
-  .catch(() => { $('s-home').hidden = false; $('answer-title').textContent = '데이터를 읽지 못했어요'; $('answer-sub').textContent = '페이지를 새로 고쳐 주세요.'; });
+  .then(() => {
+    hideSplash();
+    addEventListener('hashchange', route);
+    if (!location.hash) goStart();   // 켤 때마다 방문 목적부터. 주소에 화면 이름이 있으면 그 화면
+    else route();
+  })
+  .catch(() => { hideSplash(); $('s-home').hidden = false; $('answer-title').textContent = '데이터를 읽지 못했어요'; $('answer-sub').textContent = '페이지를 새로 고쳐 주세요.'; });
 </script>
+
+</body></html>

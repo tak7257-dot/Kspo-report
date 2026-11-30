@@ -1,4 +1,4 @@
-// 덜붐빌때 판단 로직 테스트 — 실행: node --test tests/web/
+// 올리로움 판단 로직 테스트 — 실행: node --test tests/web/
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -90,7 +90,7 @@ test('buildIcs: 차면 도착 15시부터 20시까지, CRLF, 30분 전 알림', 
   assert.ok(s.includes('DTSTART;TZID=Asia/Seoul:20261128T150000\r\n'));
   assert.ok(s.includes('DTEND;TZID=Asia/Seoul:20261128T200000\r\n'));
   assert.ok(s.includes('TRIGGER:-PT30M'));
-  assert.ok(s.includes('SUMMARY:KSPO DOME 공연 (덜붐빌때)'));
+  assert.ok(s.includes('SUMMARY:KSPO DOME 공연 (올리로움)'));
   assert.match(s, /END:VCALENDAR\r\n$/);
 });
 test('buildIcs: 지하철이면 시작 1시간 전부터', () => {
@@ -103,13 +103,13 @@ test('shareText: 지하철 추천 문구', () => {
   const advice = L.arrivalAdvice({ profile: P.weekend, startHour: 18, rain: false, rainFactor: 0.907 });
   const exit = L.exitPlan({ startHour: 18, startMinute: 0, showMinutes: 120, decay: D });
   assert.equal(L.shareText({ dateISO: '2026-11-28', venueName: 'KSPO DOME', startHour: 18, startMinute: 0, advice, exit, url: 'https://x.example/' }),
-    '11월 28일(토) KSPO DOME 18:00 · 지하철 추천 (차라면 15:00 전 도착) — 덜붐빌때 https://x.example/');
+    '11월 28일(토) KSPO DOME 18:00 · 지하철 추천 (차라면 15:00 전 도착) — 올리로움 https://x.example/');
 });
 test('shareText: 차 문구와 출차 안내', () => {
   const advice = L.arrivalAdvice({ profile: P.weekday, startHour: 19, rain: false, rainFactor: 0.907 });
   const exit = L.exitPlan({ startHour: 19, startMinute: 0, showMinutes: 120, decay: D });
   assert.equal(L.shareText({ dateISO: '2026-11-30', venueName: 'KSPO DOME', startHour: 19, startMinute: 0, advice, exit, url: 'https://x.example/' }),
-    '11월 30일(월) KSPO DOME 19:00 · 차는 18:00 전 도착, 끝나고 20분 뒤 출차 — 덜붐빌때 https://x.example/');
+    '11월 30일(월) KSPO DOME 19:00 · 차는 18:00 전 도착, 끝나고 20분 뒤 출차 — 올리로움 https://x.example/');
 });
 
 // ── 운영 기간(2028년)까지 공휴일 ──
@@ -178,4 +178,55 @@ test('whatIf: 권장보다 이르면 lateHours 음수, 시작 이후 시각은 a
   const o = { profile: P.weekend, rain: false, rainFactor: 0.907, startHour: 18, advice, exit, feePer10: 600 };
   assert.equal(L.whatIf({ ...o, hour: 13 }).lateHours, -2);
   assert.equal(L.whatIf({ ...o, hour: 19 }).afterStart, true);
+});
+
+// ── beta(올리로움): 주차칸 사용률 기준 답 ──
+const flat = v => Array.from({ length: 24 }, () => v);
+test('occupancyPct: 2,520대 ÷ 2,800칸 = 90%, 칸 수가 없으면 null', () => {
+  assert.equal(L.occupancyPct(2520, 2800), 90);
+  assert.equal(L.occupancyPct(2520, 0), null);
+});
+test('arrivalPlan: 시작 1시간 전에 여유면 그 시각, 차로', () => {
+  const a = L.arrivalPlan({ profile: flat(50), startHour: 18 });
+  assert.equal(a.arriveHour, 17); assert.equal(a.level, 'ok'); assert.equal(a.mode, 'car');
+});
+test('arrivalPlan: 1시간 전에 85% 넘으면 2시간 전, 그때도 85% 넘으면 tight(지하철 쪽)', () => {
+  const p = flat(50); p[17] = 90; p[16] = 88;
+  const a = L.arrivalPlan({ profile: p, startHour: 18 });
+  assert.equal(a.arriveHour, 16); assert.equal(a.level, 'tight'); assert.equal(a.mode, 'subway');
+  p[16] = 60;
+  assert.equal(L.arrivalPlan({ profile: p, startHour: 18 }).level, 'ok');
+});
+test('arrivalPlan: 2시간 전에도 100% 넘으면 full', () => {
+  const p = flat(50); p[17] = 110; p[16] = 105;
+  assert.equal(L.arrivalPlan({ profile: p, startHour: 18 }).level, 'full');
+});
+test('suggestTransport: 고민이면 여유일 때 차, 거의 만차거나 권한 시각이 지났으면 지하철', () => {
+  assert.equal(L.suggestTransport({ advice: { arriveHour: 17, level: 'ok' }, nowHour: null }), 'car');
+  assert.equal(L.suggestTransport({ advice: { arriveHour: 16, level: 'tight' }, nowHour: null }), 'subway');
+  assert.equal(L.suggestTransport({ advice: { arriveHour: 17, level: 'ok' }, nowHour: 18 }), 'subway');
+});
+test('audienceProfile: 관람객 수는 기록 범위 안으로 당겨 쓴다', () => {
+  const m = { audience_min: 2000, audience_max: 20000, base: flat(10), per_k: flat(1), margin: flat(0) };
+  assert.equal(L.audienceProfile(m, 50000)[12], 30);   // 20,000명으로 당김 → 10 + 1 × 20
+  assert.equal(L.audienceProfile(m, 500)[12], 12);     // 2,000명으로 당김 → 10 + 1 × 2
+});
+test('parkAdvice: 가장 붐비는 시각과 그 앞뒤 여유 구간', () => {
+  const r = flat(0.3); r[14] = 1.0; r[15] = 0.95; r[13] = 0.8; r[16] = 0.8;
+  const a = L.parkAdvice(r);
+  assert.equal(a.peakHour, 14); assert.deepEqual(a.busyRanges, [[14, 15]]);
+  assert.equal(a.before, 13); assert.equal(a.after, 17);
+  assert.equal(L.rangesText(a.busyRanges), '14~16시');
+});
+test('spotStatus: 평화의광장은 밤 12시까지, 장미는 5~10월', () => {
+  const g = { walk: { open: 5, close: 22, late: ['평화의광장'], late_close: 24 }, rose: { bloom_from: 5, bloom_to: 10, open: 5, close: 24 } };
+  const s = L.spotStatus(g, 11, 30, 23);
+  assert.equal(s.walk.open, true); assert.equal(s.walk.lateOnly, true); assert.equal(s.walk.until, 24);
+  assert.equal(s.rose.season, false);
+  assert.equal(L.spotStatus(g, 6, 1, 12).rose.season, true);
+});
+test('lotsSummary: 만차 기록 많은 순서, 몰린 시각대', () => {
+  const z = { zones: [{ zone: 'P5', full_days: 30, full_share: 0.4 }, { zone: 'P6', full_days: 35, full_share: 0.43 }], full_by_hour: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 5, 10, 9, 8, 3, 0, 0, 0, 0, 0, 0, 0] };
+  const s = L.lotsSummary(z);
+  assert.equal(s.zones[0].zone, 'P6'); assert.deepEqual(s.hotRanges, [[13, 15]]);
 });
