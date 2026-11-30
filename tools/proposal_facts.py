@@ -93,6 +93,29 @@ put("실시간기록_시작", rows[0]["시각"][:10] if rows else None, "data/li
 put("계산테스트_수", len(re.findall(r"^test\(", (ROOT / "tests" / "web" / "logic.test.js").read_text(encoding="utf-8"), re.M)),
     "tests/web/logic.test.js test( 개수")
 
+# 사용률 (beta 방식: 주차 대수 ÷ 안내된 주차칸). 2025 연계 데이터, 결함일·8~9월 제외, 공연 날
+import sys  # noqa: E402
+sys.path.insert(0, str(ROOT / "src"))
+from metrics_2025 import load  # noqa: E402
+_df, _, _ = load()
+_d = _df[~_df["이상일"] & ~_df["월"].isin([8, 9]) & _df["공연일"]].copy()
+_cap = pf["capacity"]
+_d["u"] = _d["주차대수"] / _cap * 100
+_usrc = f"2025 연계 데이터(src/metrics_2025.load), 공연 날, 결함일·8~9월 제외, 주차대수 ÷ {_cap}"
+for typ, key in (("주말·휴일", "주말"), ("평일", "평일")):
+    for h in (15, 18, 21):
+        s = _d[(_d["요일유형"] == typ) & (_d["시"] == h)]["u"]
+        put(f"사용률_{key}_{h}시", {"median": round(s.median()), "p75": round(s.quantile(.75)), "days": int(len(s))}, _usrc + f", {typ} {h}시 중앙값·75%")
+put("사용률_100넘는_시간비율", round((_d["u"] > 100).mean() * 100, 1), _usrc + ", 100% 넘는 시간대 비율(%)")
+put("사용률_85넘는_저녁비율", round((_d[_d["시"].between(17, 20)]["u"] > 85).mean() * 100), _usrc + ", 17~20시 중 85% 넘는 비율(%)")
+_aud = _d.groupby("날짜")["공연관람객수"].max()
+put("관객_범위", {"min": int(_aud.min()), "median": int(_aud.median()), "max": int(_aud.max())}, "2025 연계 데이터 공연관람객수, 공연 날별 최대값")
+
+pz = j("parking_zones.json")
+put("만차기록_기간", pz["기간"], "parking_zones.json 기간 (주차장 혼잡도 정보)")
+put("만차기록_일수", pz["기록일수"], "parking_zones.json 기록일수")
+put("만차_순서", [f"{z['zone']}({round(z['full_share'] * 100)}%)" for z in pz["zones"][:5]], "parking_zones.json zones 상위 5 (만차 기록 비중)")
+
 # 전체구역 분석 (있으면)
 zp = DATA / "zone_profile.json"
 if zp.exists():
