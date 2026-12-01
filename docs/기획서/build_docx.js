@@ -92,7 +92,8 @@ const summary = [
   P([{ t: '2026년도 공공데이터 활용 경진대회 기획서', c: SUB, size: 20 }], { spacing: { after: 40 } }),
   new Paragraph({ children: [new TextRun({ text: APP_NAME, font: FONT, bold: true, size: 44, color: BRAND })], spacing: { after: 20 } }),
   P([{ t: APP_TAGLINE, b: true, size: 24 }], { spacing: { after: 60 } }),
-  P([{ t: '참가자: ' }, { todo: '개인/팀명' }], { spacing: { after: 160 } }),
+  // 참가자 이름은 공개 저장소에 두지 않는다: 제출본을 만들 때 PARTICIPANT 로 넣는다
+  P([{ t: '참가자: ' }, process.env.PARTICIPANT ? { t: process.env.PARTICIPANT } : { todo: '개인/팀명' }], { spacing: { after: 160 } }),
   H1('기획 요약서'),
   H2('1. 활용사례명'),
   P(`${APP_NAME} — 공연을 보러 가는 날도, 그냥 공원에 놀러 가는 날도 "몇 시에 가면 주차가 여유로운지"를 답해 주는 올림픽공원 주차 안내 휴대폰 웹 서비스`),
@@ -257,7 +258,7 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then(buf => {
-  const out = path.join(DIR, '기획서.docx');
+  const out = process.env.OUT || path.join(DIR, '기획서.docx');   // 제출본은 저장소 밖에 만든다
   fs.writeFileSync(out, buf);
   console.log('→', out, Math.round(buf.length / 1024) + 'KB', ZONE ? '(전체구역 반영)' : '(전체구역 칸 비워 둠)');
 });

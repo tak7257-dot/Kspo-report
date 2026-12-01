@@ -269,7 +269,7 @@
   "source": "data/raw/kscperf/*.json item 수"
  },
  "실시간기록_건수": {
-  "value": 13,
+  "value": 97,
   "source": "data/live/*.csv 행 수"
  },
  "실시간기록_시작": {
@@ -277,7 +277,7 @@
   "source": "data/live/*.csv 첫 기록"
  },
  "계산테스트_수": {
-  "value": 33,
+  "value": 42,
   "source": "tests/web/logic.test.js test( 개수"
  },
  "사용률_주말_15시": {
