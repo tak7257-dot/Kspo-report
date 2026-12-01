@@ -1,4 +1,4 @@
-// 기획서(docx) 만들기 — 공식 양식(붙임1) 항목 순서 그대로. 숫자는 facts.json(분석 결과 파일에서 뽑은 값)에서만 가져온다.
+// 기획서(docx) 만들기: 공식 양식(붙임1) 항목 순서 그대로. 숫자는 facts.json(분석 결과 파일에서 뽑은 값)에서만 가져온다.
 // 실행: python tools/proposal_facts.py && node docs/기획서/build_docx.js
 // 출력: docs/기획서/기획서.docx (앱 이름은 APP_NAME)
 const fs = require('fs'), path = require('path');
@@ -22,13 +22,13 @@ const BETA_LIVE = process.env.BETA_LIVE !== '0';   // 2026-11-30 beta(올리로�
 
 // ── 모양 ──
 const FONT = '맑은 고딕';
-const BRAND = '00A86B', INK = '191F28', SUB = '4E5968', LINE = 'D9DEE3', FILL = 'EEF7F2', TODO = 'FFF1A8';
+const BRAND = '000000', INK = '000000', SUB = '333333', LINE = '000000', FILL = 'D9D9D9', TODO = 'FFF1A8';
 const PAGE_W = 11906, MARGIN = 1134, CONTENT_W = PAGE_W - MARGIN * 2;   // A4, 여백 2cm
 
 // 글 조각: 문자열, 또는 {t, b(굵게), c(색), todo(채울 칸)}
 const run = s => typeof s === 'string' ? new TextRun({ text: s, font: FONT })
   : s.todo ? new TextRun({ text: `[채움: ${s.todo}]`, font: FONT, bold: true, shading: { type: ShadingType.CLEAR, fill: TODO, color: 'auto' } })
-  : s.link ? new ExternalHyperlink({ link: s.link, children: [new TextRun({ text: s.t, font: FONT, color: '00764B', underline: {} })] })
+  : s.link ? new ExternalHyperlink({ link: s.link, children: [new TextRun({ text: s.t, font: FONT, color: '000000', underline: {} })] })
   : new TextRun({ text: s.t, font: FONT, bold: !!s.b, color: s.c, size: s.size });
 const P = (parts, o = {}) => new Paragraph({ children: [].concat(parts).map(run), spacing: { after: 80, line: 300 }, ...o });
 const B = (parts, level = 0) => new Paragraph({ children: [].concat(parts).map(run), numbering: { reference: 'dot', level }, spacing: { after: 40, line: 290 } });
@@ -89,18 +89,19 @@ function shots() {
 
 // ── 기획 요약서 (1장) ──
 const summary = [
-  P([{ t: '2026년도 공공데이터 활용 경진대회 기획서', c: SUB, size: 20 }], { spacing: { after: 40 } }),
-  new Paragraph({ children: [new TextRun({ text: APP_NAME, font: FONT, bold: true, size: 44, color: BRAND })], spacing: { after: 20 } }),
-  P([{ t: APP_TAGLINE, b: true, size: 24 }], { spacing: { after: 60 } }),
+  P([{ t: '붙임1', b: true }], { spacing: { after: 60 } }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, border: { top: { style: BorderStyle.SINGLE, size: 8, color: '000000', space: 4 }, bottom: { style: BorderStyle.SINGLE, size: 8, color: '000000', space: 4 }, left: { style: BorderStyle.SINGLE, size: 8, color: '000000', space: 4 }, right: { style: BorderStyle.SINGLE, size: 8, color: '000000', space: 4 } },
+    children: [new TextRun({ text: '2026년도 공공데이터 활용 경진대회 기획서', font: FONT, bold: true, size: 32 })] }),
+  P([{ t: '활용사례명: ', b: true }, APP_NAME + ' (' + APP_TAGLINE + ')'], { spacing: { after: 40 } }),
   // 참가자 이름은 공개 저장소에 두지 않는다: 제출본을 만들 때 PARTICIPANT 로 넣는다
   P([{ t: '참가자: ' }, process.env.PARTICIPANT ? { t: process.env.PARTICIPANT } : { todo: '개인/팀명' }], { spacing: { after: 160 } }),
-  H1('기획 요약서'),
+  H1('o 기획 요약서 (1장 이내)'),
   H2('1. 활용사례명'),
-  P(`${APP_NAME} — 공연을 보러 가는 날도, 그냥 공원에 놀러 가는 날도 "몇 시에 가면 주차가 여유로운지"를 답해 주는 올림픽공원 주차 안내 휴대폰 웹 서비스`),
+  P(`${APP_NAME}: 공연을 보러 가는 날도, 그냥 공원에 놀러 가는 날도 "몇 시에 가면 주차가 여유로운지"를 답해 주는 올림픽공원 주차 안내 휴대폰 웹 서비스`),
   H2('2. 사용한 공공데이터명 (모두 한국체육산업개발주식회사, 공공데이터포털)'),
   table([3700, 5938], [
     ['데이터', '쓰임'],
-    ['올림픽공원 차량입출차, 공연, 날씨정보 등 연계 데이터 (2025)', '시간대별 주차칸 사용률, 공연 규모·요일·비에 따른 차이 — 답의 핵심'],
+    ['올림픽공원 차량입출차, 공연, 날씨정보 등 연계 데이터 (2025)', '시간대별 주차칸 사용률, 공연 규모·요일·비에 따른 차이: 답의 핵심'],
     ['올림픽공원 실시간 주차현황', '공연 당일 "지금 주차장" 값으로 답을 다시 계산'],
     ['올림픽공원 입출차 정보 (2024-07)', '공연이 끝난 뒤 출차가 줄어드는 모양(나가기 안내)'],
     ['주차장 혼잡도 정보', '만차 기록으로 본 "먼저 차는 주차장" 순서'],
@@ -119,9 +120,9 @@ const summary = [
 
 // ── 상세 기획서 ──
 const detail = [
-  H1('상세 기획서'),
+  H1('o 상세 기획서 (10장 이내)'),
   H2('1. 활용사례 개요'),
-  P([{ t: '1-1. 활용사례 명  ', b: true }, `${APP_NAME} — ${APP_TAGLINE}`]),
+  P([{ t: '1-1. 활용사례 명  ', b: true }, `${APP_NAME}: ${APP_TAGLINE}`]),
   P([{ t: '1-2. 활용사례 기능, 특징 등 세부내용', b: true }]),
   table([2300, 4500, 2838], [
     ['기능', '이용자가 얻는 것', '쓰는 공공데이터'],
@@ -140,8 +141,8 @@ const detail = [
   shots(),
   P([{ t: '1-3. 활용사례 서비스 확인 방법', b: true }], { spacing: { before: 160, after: 80 } }),
   new Paragraph({ spacing: { after: 60 }, children: [img('qr_서비스.png', 84, 84), new TextRun({ text: '   휴대폰 카메라로 찍으면 바로 열려요', font: FONT, size: 18, color: SUB })] }),
-  B([{ t: '웹 주소: ', b: true }, { t: URL_SITE, link: URL_SITE }, ' — 휴대폰·컴퓨터 브라우저에서 바로 열림(설치·로그인 없음). 공유 → "홈 화면에 추가"로 앱처럼 쓸 수 있음.']),
-  B([{ t: '소스 코드: ', b: true }, { t: URL_REPO, link: URL_REPO }, ' — 분석 파이프라인, 화면, 자동 배포 설정을 공개해 그대로 재현할 수 있음.']),
+  B([{ t: '웹 주소: ', b: true }, { t: URL_SITE, link: URL_SITE }, ': 휴대폰·컴퓨터 브라우저에서 바로 열림(설치·로그인 없음). 공유 → "홈 화면에 추가"로 앱처럼 쓸 수 있음.']),
+  B([{ t: '소스 코드: ', b: true }, { t: URL_REPO, link: URL_REPO }, ': 분석 파이프라인, 화면, 자동 배포 설정을 공개해 그대로 재현할 수 있음.']),
   ...(BETA_LIVE ? [] : [P([ASK('beta를 GitHub에 올려 위 공개 주소가 이 기획서의 화면과 같아진 뒤 제출')])]),
 
   H2('2. 활용사례의 독창성'),
@@ -162,7 +163,7 @@ const detail = [
   P([{ t: '배경. ', b: true }, `올림픽공원 주차장(자주 묻는 질문정보 기준 약 ${CAP}칸)은 KSPO DOME을 비롯한 여러 공연장과 공원 나들이객이 함께 쓴다. 방문객은 "차를 가져가도 될까?", "몇 시에 가야 하나?", "끝나고 언제 빼야 덜 막히나?"를 매번 감으로 정한다. 기관 데이터를 분석해 보니 혼잡은 공연이 있는지, 요일, 시각에 따라 크게 다르다.`]),
   table([5000, 4638], [
     ['2025년 연계 데이터에서 찾은 사실', '서비스에 쓴 방식'],
-    [`주말·휴일 공연 날 주차칸 사용률(중앙값) 15시 ${U('주말_15시').median}%, 18시 ${U('주말_18시').median}%, 21시 ${U('주말_21시').median}% — 오후에 이미 많이 찬다`, '시작 1시간 전 도착을 기본으로, 그때 85%를 넘으면 한 시간 더 일찍'],
+    [`주말·휴일 공연 날 주차칸 사용률(중앙값) 15시 ${U('주말_15시').median}%, 18시 ${U('주말_18시').median}%, 21시 ${U('주말_21시').median}%: 오후에 이미 많이 찬다`, '시작 1시간 전 도착을 기본으로, 그때 85%를 넘으면 한 시간 더 일찍'],
     [`같은 시각 공연 없는 날 대비 주말 ${v('주말_저녁최고시')}시 ${v('주말_저녁최고배')}배, 평일 ${v('평일_저녁최고시')}시 ${v('평일_저녁최고배')}배`, '공연 날과 나들이 날을 나눠 답함'],
     [`관객 수와 하루 최대 주차의 상관 ${v('관객_피크_상관')}(약함). 공연 날 관객 ${n(v('관객_범위').min)}~${n(v('관객_범위').max)}명`, '같은 규모 공연 날 "넷 중 셋은 이보다 덜 찼다"는 값(붐비는 날 기준)으로 보수적으로 답함'],
     [`비 온 ${v('비_시간수')}시간은 평균 ${v('비_보정률')}% 적음`, '비 오는 날 보정'],
@@ -241,9 +242,9 @@ const doc = new Document({
     paragraphStyles: [
       { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true,
         run: { font: FONT, size: 30, bold: true, color: INK }, paragraph: { spacing: { before: 120, after: 120 }, keepNext: true, outlineLevel: 0,
-          border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: BRAND, space: 4 } } } },
+          } },
       { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { font: FONT, size: 24, bold: true, color: '00764B' }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 1 } },
+        run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 1 } },
     ],
   },
   numbering: { config: [{ reference: 'dot', levels: [
